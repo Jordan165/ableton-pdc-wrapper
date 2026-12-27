@@ -1,0 +1,35 @@
+# Build outputs
+build/
+build-*/
+out/
+dist/
+cmake-build-*/
+_deps/
+
+# Compiled binaries & artifacts
+*.amxd
+*.vst3/
+*.component/
+*.zip
+*.tar.gz
+
+# IDE / OS metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.user
+*.suo
+*.ncb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.opendb
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

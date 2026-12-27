@@ -1,0 +1,179 @@
+name: Build Ableton PDC Wrapper & M4L Devices
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  m4l-devices:
+    name: Build & Validate M4L Devices (Bridge + Standalone Wrapper)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build & validate PDC_Bridge.amxd
+        run: python3 m4l-bridge/build_amxd.py --output dist/PDC_Bridge.amxd
+
+      - name: Run M4L Bridge LOM scanner tests
+        run: node m4l-bridge/test_pdc_scanner.mjs
+
+      - name: Build & validate standalone PDC_Wrapper.amxd
+        run: python3 m4l-standalone-wrapper/build_amxd.py --output dist/PDC_Wrapper.amxd
+
+      - name: Run standalone M4L wrapper unit tests
+        run: node m4l-standalone-wrapper/test_standalone_wrapper.mjs
+
+      - name: Upload M4L Devices artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: M4L-Devices-AMXD
+          path: |
+            dist/PDC_Bridge.amxd
+            dist/PDC_Wrapper.amxd
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows x64 Release
+    needs: m4l-devices
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download M4L Devices
+        uses: actions/download-artifact@v4
+        with:
+          name: M4L-Devices-AMXD
+          path: dist
+
+      - name: Configure CMake (Windows x64)
+        run: |
+          cmake -B build `
+            -A x64 `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DPDC_WRAPPER_BUILD_TESTS=ON
+
+      - name: Build PDC_Wrapper.vst3 and tests
+        run: cmake --build build --config Release --target PDC_Wrapper_VST3 PDC_Wrapper_Tests --parallel
+
+      - name: Run C++ core unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package Windows Release ZIP
+        shell: pwsh
+        run: |
+          $stage = "release-windows"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          $vst3 = Get-ChildItem -Path "build" -Recurse -Directory -Filter "PDC_Wrapper.vst3" | Select-Object -First 1
+          if (-not $vst3) { throw "PDC_Wrapper.vst3 bundle not found in build output." }
+          Copy-Item -Recurse -Force $vst3.FullName (Join-Path $stage "PDC_Wrapper.vst3")
+          Copy-Item -Force "dist/PDC_Bridge.amxd" (Join-Path $stage "PDC_Bridge.amxd")
+          Copy-Item -Force "dist/PDC_Wrapper.amxd" (Join-Path $stage "PDC_Wrapper.amxd")
+          Copy-Item -Force "README.md" (Join-Path $stage "README.md")
+          Compress-Archive -Path "$stage/*" -DestinationPath "Ableton-PDC-Wrapper-Windows-x64.zip" -Force
+
+      - name: Upload Windows Release ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ableton-PDC-Wrapper-Windows-x64
+          path: Ableton-PDC-Wrapper-Windows-x64.zip
+          if-no-files-found: error
+
+  build-macos:
+    name: Build macOS Universal (arm64 + x86_64) Release
+    needs: m4l-devices
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download M4L Devices
+        uses: actions/download-artifact@v4
+        with:
+          name: M4L-Devices-AMXD
+          path: dist
+
+      - name: Configure CMake (macOS Universal)
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
+            -DPDC_WRAPPER_BUILD_TESTS=ON
+
+      - name: Build PDC_Wrapper.vst3 and tests
+        run: cmake --build build --config Release --target PDC_Wrapper_VST3 PDC_Wrapper_Tests --parallel
+
+      - name: Run C++ core unit tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Verify Universal Binary & Ad-hoc Sign
+        run: |
+          VST3_PATH=$(find build -type d -name "PDC_Wrapper.vst3" | head -n 1)
+          if [ -z "$VST3_PATH" ]; then
+            echo "ERROR: PDC_Wrapper.vst3 not found" >&2
+            exit 1
+          fi
+          echo "Found bundle: $VST3_PATH"
+          lipo -info "$VST3_PATH/Contents/MacOS/PDC_Wrapper"
+          codesign --force --deep --sign - "$VST3_PATH"
+          codesign --verify --deep --strict --verbose=2 "$VST3_PATH"
+
+      - name: Package macOS Release ZIP
+        run: |
+          mkdir -p release-macos
+          VST3_PATH=$(find build -type d -name "PDC_Wrapper.vst3" | head -n 1)
+          cp -R "$VST3_PATH" release-macos/PDC_Wrapper.vst3
+          cp dist/PDC_Bridge.amxd release-macos/PDC_Bridge.amxd
+          cp dist/PDC_Wrapper.amxd release-macos/PDC_Wrapper.amxd
+          cp README.md release-macos/README.md
+          (cd release-macos && ditto -c -k --sequesterRsrc . ../Ableton-PDC-Wrapper-macOS-Universal.zip)
+
+      - name: Upload macOS Release ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ableton-PDC-Wrapper-macOS-Universal
+          path: Ableton-PDC-Wrapper-macOS-Universal.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ m4l-devices, build-windows, build-macos ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+
+      - name: Create GitHub Release with all assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG_NAME" \
+            release-assets/M4L-Devices-AMXD/PDC_Wrapper.amxd \
+            release-assets/M4L-Devices-AMXD/PDC_Bridge.amxd \
+            release-assets/Ableton-PDC-Wrapper-Windows-x64/Ableton-PDC-Wrapper-Windows-x64.zip \
+            release-assets/Ableton-PDC-Wrapper-macOS-Universal/Ableton-PDC-Wrapper-macOS-Universal.zip \
+            --title "Ableton PDC Wrapper $TAG_NAME" \
+            --notes "Includes Standalone Max for Live \`PDC_Wrapper.amxd\`, Master-track \`PDC_Bridge.amxd\`, and Windows x64 / macOS Universal \`PDC_Wrapper.vst3\` bundles."
