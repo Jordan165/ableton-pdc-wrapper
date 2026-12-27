@@ -171,6 +171,7 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
         run: |
           gh release create "$TAG_NAME" \
+            -R "${{ github.repository }}" \
             release-assets/M4L-Devices-AMXD/PDC_Wrapper.amxd \
             release-assets/M4L-Devices-AMXD/PDC_Bridge.amxd \
             release-assets/Ableton-PDC-Wrapper-Windows-x64/Ableton-PDC-Wrapper-Windows-x64.zip \

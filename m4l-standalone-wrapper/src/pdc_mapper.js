@@ -1,30 +1,27 @@
 /**
  * src/pdc_mapper.js
  *
- * Ableton Configure-style 24-slot Horizontal Fader Parameter Mapper for
+ * Ableton Configure-style 24-slot Horizontal Fader Parameter Mapper +
+ * Plugin Dropdown Scanner + Drag-and-Drop (`dropfile`) Loader for
  * Standalone PDC_Wrapper.amxd.
  *
  * Features:
+ *   - Plugin Dropdown (`plugin_dropdown` umenu): scans standard VST3 / AU / VST
+ *     plugin folders (including manufacturer subfolders up to depth 2) using Max's
+ *     built-in Folder API and loads any selected plugin into `vst~` in one click.
+ *   - Drag-and-Drop (`plugin_dropzone` dropfile): accepts `.vst3`, `.component`,
+ *     `.vst`, and `.dll` files/bundles dragged from Finder / File Explorer and
+ *     loads them straight into `vst~`.
  *   - 24 horizontal `live.slider` slots (`map_slider_1`..`map_slider_24`) and
  *     24 matching `×` delete buttons (`map_del_1`..`map_del_24`), all hidden by default.
- *   - One-by-one reveal: touching a hosted plugin parameter while Map Mode is ON
- *     reveals ONLY the single next available slider, binds it bidirectionally,
- *     and sets its `_parameter_shortname`.
- *   - Individual delete (`×`): visible ONLY while Map Mode is ON; clicking deletes
- *     the slot, compacts all subsequent mappings up by one slot with zero gaps
- *     (re-binding indices, syncing values, and updating labels), and hides the
- *     newly vacated last slot.
- *   - Dynamic device width via `live.thisdevice` (`setwidth W`) + `bg_panel` resize:
- *       0 mapped (0 cols): 156px (vertical_divider hidden)
- *       1-8 mapped (1 col): 298px (vertical_divider shown)
- *       9-16 mapped (2 cols): 430px
- *       17-24 mapped (3 cols): 562px
+ *   - One-by-one reveal, Map-mode-only `×` delete buttons with compaction, and
+ *     dynamic device width (`156 / 298 / 430 / 562 px`) via `live.thisdevice`.
  *
  * Outlets:
  *   0 -> Parameter messages to [vst~] inlet 0: "<paramIndex:int> <value:float>"
  *   1 -> Status hint message to [live.comment] (varname "status_hint"): "set <text>"
  *   2 -> Plugin name message to [live.comment] (varname "plugin_name_label"): "set <name>"
- *   3 -> Query / UI commands to [vst~] inlet 0 ("params", "get -10", "open", "wclose")
+ *   3 -> Commands to [vst~] inlet 0 ("plug <path>", "params", "get -10", "open", "wclose")
  *   4 -> Dynamic width command to [deferlow] -> [live.thisdevice]: "setwidth <W:int>"
  */
 
@@ -35,6 +32,7 @@ autowatch = 1;
 var NUM_SLOTS = 24;
 var ROWS_PER_COL = 8;
 var DEVICE_HEIGHT = 169;
+var MAX_SCAN_DEPTH = 2;
 
 // Width lookup by active column count: 0 -> 156, 1 -> 298, 2 -> 430, 3 -> 562
 var WIDTH_BY_COLS = [156, 298, 430, 562];
@@ -47,6 +45,10 @@ var lastDeviceWidth = 156;
 
 // 1-based parameter name cache populated by vst~ `params` dump (outlet 2)
 var paramNames = [];
+
+// Discovered plugin catalog for `plugin_dropdown` umenu (index 0 is header placeholder)
+// Each entry: { label: "Name [VST3]", name: "Name", path: "/full/path/Name.vst3", format: "VST3" }
+var scannedPlugins = [];
 
 // Slot index [0..23] state
 var slotToParam = [];
@@ -178,24 +180,256 @@ function updateDynamicLayout() {
     }
     var targetWidth = WIDTH_BY_COLS[activeCols];
 
-    // Reveal ONLY mapped sliders; reveal `×` delete buttons ONLY for mapped slots while Map Mode is ON
     for (var i = 0; i < NUM_SLOTS; i++) {
         var isMapped = (slotToParam[i] >= 1);
         sendBoxMsg("map_slider_" + (i + 1), "hidden", isMapped ? 0 : 1);
         sendBoxMsg("map_del_" + (i + 1), "hidden", (isMapped && mapMode) ? 0 : 1);
     }
 
-    // Show vertical divider when at least 1 column is active
     sendBoxMsg("vertical_divider", "hidden", activeCols > 0 ? 0 : 1);
-
-    // Resize background panel to [0, 0, W, 169] and update Ableton device width
     sendBoxMsg("bg_panel", "presentation_rect", 0, 0, targetWidth, DEVICE_HEIGHT);
     lastDeviceWidth = targetWidth;
     outlet(4, "setwidth", targetWidth);
 }
 
 // -----------------------------------------------------------------------------
-// vst~ Plugin Load, Parameter Name Cache, & UI Toggle
+// Plugin Dropdown Scanner (`Folder` API) & Drag-and-Drop (`dropfile`) Loader
+// -----------------------------------------------------------------------------
+
+function detectPluginFormat(filename) {
+    if (!filename) {
+        return null;
+    }
+    var lower = String(filename).toLowerCase();
+    if (/\.vst3$/.test(lower)) {
+        return "VST3";
+    }
+    if (/\.component$/.test(lower)) {
+        return "AU";
+    }
+    if (/\.vst$/.test(lower)) {
+        return "VST";
+    }
+    if (/\.dll$/.test(lower)) {
+        return "VST";
+    }
+    return null;
+}
+
+function stripPluginExtension(name) {
+    return String(name)
+        .replace(/\.vst3$/i, "")
+        .replace(/\.component$/i, "")
+        .replace(/\.vst$/i, "")
+        .replace(/\.dll$/i, "");
+}
+
+function extractBasename(fullPath) {
+    var cleaned = String(fullPath).replace(/[\/\\]+$/, "");
+    var parts = cleaned.split(/[\/\\]/);
+    return parts.length > 0 ? parts[parts.length - 1] : cleaned;
+}
+
+function isSelfWrapperPlugin(cleanName) {
+    var lower = String(cleanName).toLowerCase();
+    return lower === "pdc_wrapper" || lower === "pdc wrapper";
+}
+
+function getDefaultPluginDirectories() {
+    var osName = "";
+    if (typeof max !== "undefined" && max && max.os) {
+        osName = String(max.os).toLowerCase();
+    }
+
+    if (osName.indexOf("win") !== -1) {
+        return [
+            "C:/Program Files/Common Files/VST3",
+            "C:/Program Files/Steinberg/VstPlugins",
+            "C:/Program Files/VstPlugins"
+        ];
+    }
+
+    if (osName.indexOf("mac") !== -1) {
+        return [
+            "/Library/Audio/Plug-Ins/VST3",
+            "~/Library/Audio/Plug-Ins/VST3",
+            "/Library/Audio/Plug-Ins/Components",
+            "~/Library/Audio/Plug-Ins/Components",
+            "/Library/Audio/Plug-Ins/VST",
+            "~/Library/Audio/Plug-Ins/VST"
+        ];
+    }
+
+    // Fallback when OS string is unavailable
+    return [
+        "/Library/Audio/Plug-Ins/VST3",
+        "/Library/Audio/Plug-Ins/Components",
+        "C:/Program Files/Common Files/VST3"
+    ];
+}
+
+function scanDirectoryRecursive(dirPath, depth, seenKeys, results) {
+    if (typeof Folder === "undefined") {
+        return;
+    }
+    var folder = null;
+    try {
+        folder = new Folder(dirPath);
+    } catch (e) {
+        return;
+    }
+    if (!folder) {
+        return;
+    }
+
+    var basePath = folder.pathname ? String(folder.pathname) : String(dirPath);
+    if (basePath.length > 0 && !/[\/\\]$/.test(basePath)) {
+        basePath += "/";
+    }
+
+    try {
+        while (!folder.end) {
+            var fname = folder.filename ? String(folder.filename) : "";
+            var ftype = folder.filetype ? String(folder.filetype) : "";
+
+            if (fname && fname.charAt(0) !== ".") {
+                var fmt = detectPluginFormat(fname);
+                if (fmt !== null) {
+                    var cleanName = stripPluginExtension(fname);
+                    if (!isSelfWrapperPlugin(cleanName)) {
+                        var dedupKey = cleanName.toLowerCase() + "|" + fmt;
+                        if (!seenKeys[dedupKey]) {
+                            seenKeys[dedupKey] = true;
+                            results.push({
+                                label: cleanName + " [" + fmt + "]",
+                                name: cleanName,
+                                path: basePath + fname,
+                                format: fmt
+                            });
+                        }
+                    }
+                } else if (ftype === "fold" && depth < MAX_SCAN_DEPTH) {
+                    scanDirectoryRecursive(basePath + fname, depth + 1, seenKeys, results);
+                }
+            }
+            folder.next();
+        }
+    } catch (e) {
+        // Ignore unreadable system directories
+    } finally {
+        try {
+            folder.close();
+        } catch (closeErr) {
+            // Ignore close errors
+        }
+    }
+}
+
+function populateDropdownMenu() {
+    sendBoxMsg("plugin_dropdown", "clear");
+    if (scannedPlugins.length === 0) {
+        sendBoxMsg("plugin_dropdown", "append", "Select Plugin...");
+    } else {
+        sendBoxMsg("plugin_dropdown", "append", "Select Plugin (" + scannedPlugins.length + ")...");
+        for (var i = 0; i < scannedPlugins.length; i++) {
+            sendBoxMsg("plugin_dropdown", "append", scannedPlugins[i].label);
+        }
+    }
+    sendBoxMsg("plugin_dropdown", "set", 0);
+}
+
+/**
+ * Scans system VST3 / AU / VST directories and populates `plugin_dropdown` umenu.
+ */
+function scan_plugins() {
+    var results = [];
+    var seenKeys = {};
+    var dirs = getDefaultPluginDirectories();
+
+    for (var i = 0; i < dirs.length; i++) {
+        scanDirectoryRecursive(dirs[i], 0, seenKeys, results);
+    }
+
+    results.sort(function (a, b) {
+        var al = a.label.toLowerCase();
+        var bl = b.label.toLowerCase();
+        if (al < bl) return -1;
+        if (al > bl) return 1;
+        return 0;
+    });
+
+    scannedPlugins = results;
+    populateDropdownMenu();
+
+    if (scannedPlugins.length > 0) {
+        setHint("Found " + scannedPlugins.length + " plugins");
+    } else {
+        setHint("Ready (use Load or Drop)");
+    }
+}
+
+/**
+ * Called when the user selects an item from `plugin_dropdown` umenu (0-based index).
+ * Index 0 is the "Select Plugin..." placeholder.
+ */
+function select_plugin(menuIndex) {
+    var idx = parseInt(menuIndex, 10);
+    if (isNaN(idx) || idx <= 0) {
+        return;
+    }
+    var pluginIdx = idx - 1;
+    if (pluginIdx < 0 || pluginIdx >= scannedPlugins.length) {
+        return;
+    }
+
+    var entry = scannedPlugins[pluginIdx];
+    loadPluginByPath(entry.path, entry.name);
+}
+
+/**
+ * Called when a file/bundle is dragged onto `plugin_dropzone` (`dropfile`).
+ */
+function drop_plugin() {
+    var parts = [];
+    for (var i = 0; i < arguments.length; i++) {
+        parts.push(String(arguments[i]));
+    }
+    var rawPath = parts.join(" ").replace(/^\s+|\s+$/g, "");
+    if (!rawPath) {
+        return;
+    }
+
+    // Strip any trailing slash added to macOS .vst3 / .component bundle folders
+    var cleanPath = rawPath.replace(/[\/\\]+$/, "");
+    var base = extractBasename(cleanPath);
+    var fmt = detectPluginFormat(base);
+
+    if (fmt === null) {
+        setHint("Drop .vst3 / .component / .vst");
+        return;
+    }
+
+    var cleanName = stripPluginExtension(base);
+    if (isSelfWrapperPlugin(cleanName)) {
+        setHint("Cannot nest PDC_Wrapper");
+        return;
+    }
+
+    loadPluginByPath(cleanPath, cleanName);
+}
+
+function loadPluginByPath(fullPath, displayName) {
+    setPluginLabel(displayName);
+    paramNames = [];
+    uiWindowOpen = false;
+    outlet(3, "plug", fullPath);
+    outlet(3, "params");
+    outlet(3, "get", -10);
+    setHint("Loaded: " + displayName);
+}
+
+// -----------------------------------------------------------------------------
+// vst~ Plugin Load Notification, Parameter Name Cache, & UI Toggle
 // -----------------------------------------------------------------------------
 
 function plug_loaded() {
@@ -203,10 +437,9 @@ function plug_loaded() {
     for (var i = 0; i < arguments.length; i++) {
         parts.push(String(arguments[i]));
     }
-    var name = parts.join(" ")
-        .replace(/\.vst3$/i, "")
-        .replace(/\.component$/i, "")
-        .replace(/\.vst$/i, "");
+    var raw = parts.join(" ");
+    var base = extractBasename(raw);
+    var name = stripPluginExtension(base);
     if (!name) {
         name = "Loaded Plugin";
     }
@@ -256,10 +489,6 @@ function set_map_mode(enabled) {
     }
 }
 
-/**
- * Receives parameter changes from `vst~` outlet 3: `<paramIndex> <floatVal>`.
- * Negative indices (e.g. -10 latency) are ignored here (handled by pdc_scanner.js).
- */
 function vst_param(paramIndex, value) {
     var idx = parseInt(paramIndex, 10);
     var val = Number(value);
@@ -288,7 +517,6 @@ function vst_param(paramIndex, value) {
         setSliderSilent(slot, clamped);
         isSyncing = false;
 
-        // Reveal ONLY this newly mapped slider (and its × button since Map Mode is ON)
         updateDynamicLayout();
         setHint("Mapped: " + label);
         return;
@@ -301,9 +529,6 @@ function vst_param(paramIndex, value) {
     }
 }
 
-/**
- * Called when user or Ableton automation moves horizontal `live.slider` slot [0..23].
- */
 function slider(slotIndex, value) {
     var slot = parseInt(slotIndex, 10);
     var val = Number(value);
@@ -327,17 +552,10 @@ function slider(slotIndex, value) {
     isSyncing = false;
 }
 
-/**
- * Backwards-compatible alias for slider().
- */
 function dial(slotIndex, value) {
     slider(slotIndex, value);
 }
 
-/**
- * Deletes a single mapped slot [0..23] and compacts all subsequent active
- * mappings up by one slot so there are zero empty gaps.
- */
 function delete_slot(slotIndex) {
     var slot = parseInt(slotIndex, 10);
     if (isNaN(slot) || slot < 0 || slot >= NUM_SLOTS) {
@@ -347,19 +565,16 @@ function delete_slot(slotIndex) {
         return;
     }
 
-    // Shift subsequent slots up by 1
     for (var i = slot; i < NUM_SLOTS - 1; i++) {
         slotToParam[i] = slotToParam[i + 1];
         slotValues[i] = slotValues[i + 1];
         slotNames[i] = slotNames[i + 1];
     }
 
-    // Vacate the final slot
     slotToParam[NUM_SLOTS - 1] = -1;
     slotValues[NUM_SLOTS - 1] = 0.0;
     slotNames[NUM_SLOTS - 1] = "Map " + NUM_SLOTS;
 
-    // Refresh labels and slider values across all slots from `slot` onward
     isSyncing = true;
     for (var j = slot; j < NUM_SLOTS; j++) {
         if (slotToParam[j] >= 1) {
@@ -382,9 +597,6 @@ function delete_slot(slotIndex) {
     }
 }
 
-/**
- * Resets all 24 mappings, hides all sliders & `×` buttons, and shrinks width to 156px.
- */
 function clear_maps() {
     isSyncing = true;
     for (var i = 0; i < NUM_SLOTS; i++) {
@@ -400,7 +612,7 @@ function clear_maps() {
 }
 
 // -----------------------------------------------------------------------------
-// Pattr State Persistence (saves/restores 24 slot mappings in Live Sets & .adv)
+// Pattr State Persistence
 // -----------------------------------------------------------------------------
 
 function getvalueof() {
@@ -437,8 +649,11 @@ function setvalueof() {
 
 function init() {
     updateDynamicLayout();
+    scan_plugins();
     var mapped = countMappedSlots();
-    setHint(mapped > 0 ? ("Ready (" + mapped + "/" + NUM_SLOTS + ")") : "Ready");
+    if (mapped > 0) {
+        setHint("Ready (" + mapped + "/" + NUM_SLOTS + ")");
+    }
 }
 
 if (typeof module !== "undefined" && module.exports) {
@@ -446,6 +661,9 @@ if (typeof module !== "undefined" && module.exports) {
         NUM_SLOTS: NUM_SLOTS,
         WIDTH_BY_COLS: WIDTH_BY_COLS,
         init: init,
+        scan_plugins: scan_plugins,
+        select_plugin: select_plugin,
+        drop_plugin: drop_plugin,
         plug_loaded: plug_loaded,
         param_name: param_name,
         toggle_ui: toggle_ui,
@@ -458,6 +676,7 @@ if (typeof module !== "undefined" && module.exports) {
         setvalueof: setvalueof,
         getWidthForMappedCount: getWidthForMappedCount,
         getLastDeviceWidth: function () { return lastDeviceWidth; },
+        getScannedPlugins: function () { return scannedPlugins.slice(); },
         getSlotToParam: function () { return slotToParam.slice(); },
         getSlotValues: function () { return slotValues.slice(); },
         getSlotNames: function () { return slotNames.slice(); }

@@ -122,6 +122,7 @@ function ensureBox(name) {
             shortname: "",
             value: 0.0,
             presentation_rect: [0, 0, 156, 169],
+            items: [],
         };
     }
     return boxState[name];
@@ -136,13 +137,78 @@ globalThis.patcher = {
                 else if (cmd === "_parameter_shortname") st.shortname = args[0];
                 else if (cmd === "set") st.value = args[0];
                 else if (cmd === "presentation_rect") st.presentation_rect = args;
+                else if (cmd === "clear") st.items = [];
+                else if (cmd === "append") st.items.push(args.join(" "));
             },
         };
     },
 };
 
+// Mock Max OS & Folder API for plugin dropdown scan test
+globalThis.max = { os: "macintosh" };
+const mockFs = {
+    "/Library/Audio/Plug-Ins/VST3": [
+        { filename: "Cableguys", filetype: "fold" },
+        { filename: "PDC_Wrapper.vst3", filetype: "fold" }, // Must be excluded!
+        { filename: "FabFilter Pro-Q 3.vst3", filetype: "fold" },
+    ],
+    "/Library/Audio/Plug-Ins/VST3/Cableguys": [
+        { filename: "ShaperBox 3.vst3", filetype: "fold" },
+    ],
+    "/Library/Audio/Plug-Ins/Components": [
+        { filename: "ValhallaVintageVerb.component", filetype: "fold" },
+    ],
+};
+globalThis.Folder = class MockFolder {
+    constructor(dirPath) {
+        const clean = String(dirPath).replace(/\/+$/, "");
+        this.pathname = clean + "/";
+        this._entries = mockFs[clean] ? mockFs[clean].slice() : [];
+        this._idx = 0;
+    }
+    get end() { return this._idx >= this._entries.length; }
+    get filename() { return this._entries[this._idx]?.filename || ""; }
+    get filetype() { return this._entries[this._idx]?.filetype || ""; }
+    next() { this._idx++; }
+    close() {}
+};
+
 const mapper = require("./src/pdc_mapper.js");
 mapper.init();
+
+// Verify dropdown auto-populated on init (sorted, recursive subfolder found, self-wrapper excluded)
+const scanned = mapper.getScannedPlugins();
+assert.equal(scanned.length, 3, "Should discover 3 plugins across VST3, subfolder, and AU Components");
+assert.deepEqual(
+    scanned.map((p) => p.label),
+    ["FabFilter Pro-Q 3 [VST3]", "ShaperBox 3 [VST3]", "ValhallaVintageVerb [AU]"],
+    "Plugins must be sorted alphabetically with format tags and exclude PDC_Wrapper"
+);
+assert.equal(boxState["plugin_dropdown"].items.length, 4, "Dropdown must have placeholder + 3 plugins");
+assert.equal(boxState["plugin_dropdown"].items[0], "Select Plugin (3)...");
+
+// Selecting item 2 ("ShaperBox 3 [VST3]") from dropdown must load via `plug <fullPath>`
+mapperOut[3].length = 0;
+mapper.select_plugin(2);
+assert.deepEqual(
+    mapperOut[3][0],
+    ["plug", "/Library/Audio/Plug-Ins/VST3/Cableguys/ShaperBox 3.vst3"],
+    "Dropdown selection must emit exact plug <path> to vst~"
+);
+
+// Drag-and-drop via dropfile (including macOS trailing slash on .component bundle)
+mapperOut[3].length = 0;
+mapper.drop_plugin("/Library/Audio/Plug-Ins/Components/ValhallaVintageVerb.component/");
+assert.deepEqual(
+    mapperOut[3][0],
+    ["plug", "/Library/Audio/Plug-Ins/Components/ValhallaVintageVerb.component"],
+    "drop_plugin must strip trailing slash and emit plug <path> to vst~"
+);
+
+// Reject unsupported file types cleanly
+mapperOut[3].length = 0;
+mapper.drop_plugin("/Users/me/Desktop/notes.txt");
+assert.equal(mapperOut[3].length, 0, "Unsupported dropped file must NOT be sent to vst~");
 
 // Initially: 0 mapped -> width 156, divider hidden, all 24 sliders & `×` buttons hidden
 assert.equal(mapper.getLastDeviceWidth(), 156, "Initial width must be 156px");
@@ -154,6 +220,7 @@ for (let i = 1; i <= 24; i++) {
 }
 
 // Load plugin & populate 20 parameter names
+mapperOut[2].length = 0;
 mapper.plug_loaded("ShaperBox", "3.vst3");
 assert.deepEqual(mapperOut[2][0], ["set", "ShaperBox 3"]);
 for (let p = 1; p <= 20; p++) {
@@ -232,4 +299,4 @@ for (let i = 1; i <= 24; i++) {
     assert.equal(boxState[`map_slider_${i}`].shortname, `Map ${i}`, `Clear must reset Map ${i} label`);
 }
 
-console.log("PASS: All standalone 24-fader dynamic UI, compaction, width, and scanner tests passed!");
+console.log("PASS: All standalone dropdown, dropfile, 24-fader dynamic UI, compaction, width, and scanner tests passed!");

@@ -36,7 +36,7 @@ from generate_patch import (
 )
 
 MAC_HFS_EPOCH_OFFSET = 2082844800
-INTERACTIVE_CLASSES = {"live.slider", "live.text", "live.dial"}
+INTERACTIVE_CLASSES = {"live.slider", "live.text", "live.dial", "umenu", "dropfile"}
 UI_MAX_Y_BOUND = 165.0
 
 
@@ -170,6 +170,9 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
         errors.append(f"Expected exactly {NUM_SLOTS} horizontal live.slider slots, found {slider_count}.")
     if del_count != NUM_SLOTS:
         errors.append(f"Expected exactly {NUM_SLOTS} delete '×' buttons, found {del_count}.")
+    for required_ui in ("plugin_dropdown", "scan_plugins_btn", "plugin_dropzone"):
+        if required_ui not in seen_varnames:
+            errors.append(f"Missing required UI object varname '{required_ui}'.")
 
     # --- Check 3: Zero bounding-box overlaps across all interactive controls ---
     for i in range(len(interactive_rects)):

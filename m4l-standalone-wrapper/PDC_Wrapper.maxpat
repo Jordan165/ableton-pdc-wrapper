@@ -39,7 +39,7 @@
         "enablehscroll": 1,
         "enablevscroll": 1,
         "devicewidth": 156.0,
-        "description": "Standalone Max for Live PDC Wrapper with self-contained LOM latency scanning, shifted transport, and 24 dynamic Configure-style horizontal faders.",
+        "description": "Standalone Max for Live PDC Wrapper with self-contained LOM latency scanning, shifted transport, plugin dropdown & dropfile loader, and 24 dynamic horizontal faders.",
         "digest": "Standalone Ableton PDC Wrapper",
         "tags": "pdc latency wrapper vst3 au ableton",
         "style": "",
@@ -59,14 +59,14 @@
                         30.0,
                         420.0,
                         140.0,
-                        18.0
+                        16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        8.0,
+                        6.0,
                         140.0,
-                        18.0
+                        16.0
                     ],
                     "text": "No Plugin Loaded",
                     "textcolor": [
@@ -77,6 +77,166 @@
                     ],
                     "textjustification": 0,
                     "varname": "plugin_name_label"
+                }
+            },
+            {
+                "box": {
+                    "applycolors": 1,
+                    "arrow": 1,
+                    "bgfillcolor": {
+                        "angle": 270.0,
+                        "color": [
+                            0.0784,
+                            0.0784,
+                            0.0784,
+                            1.0
+                        ],
+                        "color1": [
+                            0.0784,
+                            0.0784,
+                            0.0784,
+                            1.0
+                        ],
+                        "color2": [
+                            0.0784,
+                            0.0784,
+                            0.0784,
+                            1.0
+                        ],
+                        "proportion": 0.5,
+                        "type": "color"
+                    },
+                    "color": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "elementcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "id": "obj-ui-dropdown",
+                    "items": [
+                        "Select Plugin..."
+                    ],
+                    "maxclass": "umenu",
+                    "numinlets": 1,
+                    "numoutlets": 3,
+                    "outlettype": [
+                        "int",
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 0,
+                    "patching_rect": [
+                        30.0,
+                        442.0,
+                        118.0,
+                        19.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        8.0,
+                        25.0,
+                        118.0,
+                        19.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "varname": "plugin_dropdown"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1765,
+                        0.1843,
+                        0.2118,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        0.0784,
+                        0.0784,
+                        0.0784,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.1569,
+                        0.1647,
+                        0.1882,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2431,
+                        0.2588,
+                        0.302,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.5,
+                    "id": "obj-ui-scan",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        154.0,
+                        442.0,
+                        20.0,
+                        19.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        128.0,
+                        25.0,
+                        20.0,
+                        19.0
+                    ],
+                    "rounded": 3.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Rescan Plugins",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Scan",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u21bb",
+                    "texton": "\u21bb",
+                    "varname": "scan_plugins_btn"
                 }
             },
             {
@@ -133,16 +293,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         30.0,
-                        450.0,
+                        468.0,
                         66.0,
-                        22.0
+                        20.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        30.0,
+                        48.0,
                         66.0,
-                        22.0
+                        20.0
                     ],
                     "rounded": 3.0,
                     "saved_attribute_attributes": {
@@ -217,16 +377,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         104.0,
-                        450.0,
+                        468.0,
                         66.0,
-                        22.0
+                        20.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         82.0,
-                        30.0,
+                        48.0,
                         66.0,
-                        22.0
+                        20.0
                     ],
                     "rounded": 3.0,
                     "saved_attribute_attributes": {
@@ -258,14 +418,14 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         30.0,
-                        484.0,
+                        496.0,
                         132.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         12.0,
-                        64.0,
+                        74.0,
                         132.0,
                         16.0
                     ],
@@ -304,16 +464,16 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         30.0,
-                        506.0,
+                        518.0,
                         140.0,
-                        24.0
+                        20.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        60.0,
+                        72.0,
                         140.0,
-                        24.0
+                        20.0
                     ],
                     "proportion": 0.5,
                     "rounded": 3,
@@ -380,16 +540,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         30.0,
-                        540.0,
+                        544.0,
                         88.0,
-                        24.0
+                        22.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        92.0,
+                        96.0,
                         88.0,
-                        24.0
+                        22.0
                     ],
                     "rounded": 3.0,
                     "saved_attribute_attributes": {
@@ -464,16 +624,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         126.0,
-                        540.0,
+                        544.0,
                         46.0,
-                        24.0
+                        22.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         102.0,
-                        92.0,
+                        96.0,
                         46.0,
-                        24.0
+                        22.0
                     ],
                     "rounded": 3.0,
                     "saved_attribute_attributes": {
@@ -496,24 +656,135 @@
             },
             {
                 "box": {
+                    "border": 1.0,
+                    "bordercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        0.55
+                    ],
+                    "folderslash": 0,
+                    "fontsize": 9.0,
+                    "id": "obj-ui-dropzone",
+                    "maxclass": "dropfile",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "patching_rect": [
+                        30.0,
+                        572.0,
+                        140.0,
+                        22.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        8.0,
+                        122.0,
+                        140.0,
+                        22.0
+                    ],
+                    "rounded": 3.0,
+                    "types": [],
+                    "varname": "plugin_dropzone"
+                }
+            },
+            {
+                "box": {
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
+                    "fontsize": 9.0,
+                    "id": "obj-ui-drop-label",
+                    "ignoreclick": 1,
+                    "maxclass": "live.comment",
+                    "numinlets": 1,
+                    "numoutlets": 0,
+                    "patching_rect": [
+                        30.0,
+                        598.0,
+                        132.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        12.0,
+                        125.0,
+                        132.0,
+                        16.0
+                    ],
+                    "text": "Drop .vst3 / .component",
+                    "textcolor": [
+                        0.6118,
+                        0.6392,
+                        0.6863,
+                        1.0
+                    ],
+                    "textjustification": 1,
+                    "varname": "dropzone_label"
+                }
+            },
+            {
+                "box": {
+                    "angle": 270.0,
+                    "bgcolor": [
+                        0.0784,
+                        0.0784,
+                        0.0784,
+                        1.0
+                    ],
+                    "border": 1,
+                    "bordercolor": [
+                        0.2,
+                        0.2118,
+                        0.251,
+                        1.0
+                    ],
+                    "fontsize": 9.0,
+                    "id": "obj-ui-drop-bg",
+                    "ignoreclick": 1,
+                    "maxclass": "panel",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 0,
+                    "patching_rect": [
+                        30.0,
+                        618.0,
+                        140.0,
+                        22.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        8.0,
+                        122.0,
+                        140.0,
+                        22.0
+                    ],
+                    "proportion": 0.5,
+                    "rounded": 3,
+                    "varname": "dropzone_bg"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
                     "id": "obj-ui-hint",
                     "maxclass": "live.comment",
                     "numinlets": 1,
                     "numoutlets": 0,
                     "patching_rect": [
                         30.0,
-                        574.0,
+                        646.0,
                         140.0,
-                        18.0
+                        15.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        124.0,
+                        148.0,
                         140.0,
-                        18.0
+                        15.0
                     ],
                     "text": "Ready",
                     "textcolor": [
@@ -4627,6 +4898,66 @@
             },
             {
                 "box": {
+                    "id": "obj-prep-select",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        750.0,
+                        130.0,
+                        122.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend select_plugin",
+                    "varname": "prep_select_plugin"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-scan",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        880.0,
+                        130.0,
+                        82.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "scan_plugins",
+                    "varname": "msg_scan_plugins"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-drop",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        820.0,
+                        180.0,
+                        114.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend drop_plugin",
+                    "varname": "prep_drop_plugin"
+                }
+            },
+            {
+                "box": {
                     "id": "obj-prep-pname",
                     "maxclass": "newobj",
                     "numinlets": 1,
@@ -4758,7 +5089,7 @@
                     ],
                     "patching_rect": [
                         210.0,
-                        640.0,
+                        680.0,
                         100.0,
                         22.0
                     ],
@@ -4778,7 +5109,7 @@
                     ],
                     "patching_rect": [
                         320.0,
-                        640.0,
+                        680.0,
                         88.0,
                         22.0
                     ],
@@ -4798,7 +5129,7 @@
                     ],
                     "patching_rect": [
                         210.0,
-                        664.0,
+                        704.0,
                         100.0,
                         22.0
                     ],
@@ -4818,7 +5149,7 @@
                     ],
                     "patching_rect": [
                         320.0,
-                        664.0,
+                        704.0,
                         88.0,
                         22.0
                     ],
@@ -4838,7 +5169,7 @@
                     ],
                     "patching_rect": [
                         210.0,
-                        688.0,
+                        728.0,
                         100.0,
                         22.0
                     ],
@@ -4858,7 +5189,7 @@
                     ],
                     "patching_rect": [
                         320.0,
-                        688.0,
+                        728.0,
                         88.0,
                         22.0
                     ],
@@ -4878,7 +5209,7 @@
                     ],
                     "patching_rect": [
                         210.0,
-                        712.0,
+                        752.0,
                         100.0,
                         22.0
                     ],
@@ -4898,7 +5229,7 @@
                     ],
                     "patching_rect": [
                         320.0,
-                        712.0,
+                        752.0,
                         88.0,
                         22.0
                     ],
@@ -4918,7 +5249,7 @@
                     ],
                     "patching_rect": [
                         210.0,
-                        736.0,
+                        776.0,
                         100.0,
                         22.0
                     ],
@@ -4938,7 +5269,7 @@
                     ],
                     "patching_rect": [
                         320.0,
-                        736.0,
+                        776.0,
                         88.0,
                         22.0
                     ],
@@ -4958,7 +5289,7 @@
                     ],
                     "patching_rect": [
                         210.0,
-                        760.0,
+                        800.0,
                         100.0,
                         22.0
                     ],
@@ -4978,7 +5309,7 @@
                     ],
                     "patching_rect": [
                         320.0,
-                        760.0,
+                        800.0,
                         88.0,
                         22.0
                     ],
@@ -4998,7 +5329,7 @@
                     ],
                     "patching_rect": [
                         210.0,
-                        784.0,
+                        824.0,
                         100.0,
                         22.0
                     ],
@@ -5018,7 +5349,7 @@
                     ],
                     "patching_rect": [
                         320.0,
-                        784.0,
+                        824.0,
                         88.0,
                         22.0
                     ],
@@ -5038,7 +5369,7 @@
                     ],
                     "patching_rect": [
                         210.0,
-                        808.0,
+                        848.0,
                         100.0,
                         22.0
                     ],
@@ -5058,7 +5389,7 @@
                     ],
                     "patching_rect": [
                         320.0,
-                        808.0,
+                        848.0,
                         88.0,
                         22.0
                     ],
@@ -5078,7 +5409,7 @@
                     ],
                     "patching_rect": [
                         450.0,
-                        640.0,
+                        680.0,
                         100.0,
                         22.0
                     ],
@@ -5098,7 +5429,7 @@
                     ],
                     "patching_rect": [
                         560.0,
-                        640.0,
+                        680.0,
                         88.0,
                         22.0
                     ],
@@ -5118,7 +5449,7 @@
                     ],
                     "patching_rect": [
                         450.0,
-                        664.0,
+                        704.0,
                         100.0,
                         22.0
                     ],
@@ -5138,7 +5469,7 @@
                     ],
                     "patching_rect": [
                         560.0,
-                        664.0,
+                        704.0,
                         88.0,
                         22.0
                     ],
@@ -5158,7 +5489,7 @@
                     ],
                     "patching_rect": [
                         450.0,
-                        688.0,
+                        728.0,
                         100.0,
                         22.0
                     ],
@@ -5178,7 +5509,7 @@
                     ],
                     "patching_rect": [
                         560.0,
-                        688.0,
+                        728.0,
                         88.0,
                         22.0
                     ],
@@ -5198,7 +5529,7 @@
                     ],
                     "patching_rect": [
                         450.0,
-                        712.0,
+                        752.0,
                         100.0,
                         22.0
                     ],
@@ -5218,7 +5549,7 @@
                     ],
                     "patching_rect": [
                         560.0,
-                        712.0,
+                        752.0,
                         88.0,
                         22.0
                     ],
@@ -5238,7 +5569,7 @@
                     ],
                     "patching_rect": [
                         450.0,
-                        736.0,
+                        776.0,
                         100.0,
                         22.0
                     ],
@@ -5258,7 +5589,7 @@
                     ],
                     "patching_rect": [
                         560.0,
-                        736.0,
+                        776.0,
                         88.0,
                         22.0
                     ],
@@ -5278,7 +5609,7 @@
                     ],
                     "patching_rect": [
                         450.0,
-                        760.0,
+                        800.0,
                         100.0,
                         22.0
                     ],
@@ -5298,7 +5629,7 @@
                     ],
                     "patching_rect": [
                         560.0,
-                        760.0,
+                        800.0,
                         88.0,
                         22.0
                     ],
@@ -5318,7 +5649,7 @@
                     ],
                     "patching_rect": [
                         450.0,
-                        784.0,
+                        824.0,
                         100.0,
                         22.0
                     ],
@@ -5338,7 +5669,7 @@
                     ],
                     "patching_rect": [
                         560.0,
-                        784.0,
+                        824.0,
                         88.0,
                         22.0
                     ],
@@ -5358,7 +5689,7 @@
                     ],
                     "patching_rect": [
                         450.0,
-                        808.0,
+                        848.0,
                         100.0,
                         22.0
                     ],
@@ -5378,7 +5709,7 @@
                     ],
                     "patching_rect": [
                         560.0,
-                        808.0,
+                        848.0,
                         88.0,
                         22.0
                     ],
@@ -5398,7 +5729,7 @@
                     ],
                     "patching_rect": [
                         690.0,
-                        640.0,
+                        680.0,
                         100.0,
                         22.0
                     ],
@@ -5418,7 +5749,7 @@
                     ],
                     "patching_rect": [
                         800.0,
-                        640.0,
+                        680.0,
                         88.0,
                         22.0
                     ],
@@ -5438,7 +5769,7 @@
                     ],
                     "patching_rect": [
                         690.0,
-                        664.0,
+                        704.0,
                         100.0,
                         22.0
                     ],
@@ -5458,7 +5789,7 @@
                     ],
                     "patching_rect": [
                         800.0,
-                        664.0,
+                        704.0,
                         88.0,
                         22.0
                     ],
@@ -5478,7 +5809,7 @@
                     ],
                     "patching_rect": [
                         690.0,
-                        688.0,
+                        728.0,
                         100.0,
                         22.0
                     ],
@@ -5498,7 +5829,7 @@
                     ],
                     "patching_rect": [
                         800.0,
-                        688.0,
+                        728.0,
                         88.0,
                         22.0
                     ],
@@ -5518,7 +5849,7 @@
                     ],
                     "patching_rect": [
                         690.0,
-                        712.0,
+                        752.0,
                         100.0,
                         22.0
                     ],
@@ -5538,7 +5869,7 @@
                     ],
                     "patching_rect": [
                         800.0,
-                        712.0,
+                        752.0,
                         88.0,
                         22.0
                     ],
@@ -5558,7 +5889,7 @@
                     ],
                     "patching_rect": [
                         690.0,
-                        736.0,
+                        776.0,
                         100.0,
                         22.0
                     ],
@@ -5578,7 +5909,7 @@
                     ],
                     "patching_rect": [
                         800.0,
-                        736.0,
+                        776.0,
                         88.0,
                         22.0
                     ],
@@ -5598,7 +5929,7 @@
                     ],
                     "patching_rect": [
                         690.0,
-                        760.0,
+                        800.0,
                         100.0,
                         22.0
                     ],
@@ -5618,7 +5949,7 @@
                     ],
                     "patching_rect": [
                         800.0,
-                        760.0,
+                        800.0,
                         88.0,
                         22.0
                     ],
@@ -5638,7 +5969,7 @@
                     ],
                     "patching_rect": [
                         690.0,
-                        784.0,
+                        824.0,
                         100.0,
                         22.0
                     ],
@@ -5658,7 +5989,7 @@
                     ],
                     "patching_rect": [
                         800.0,
-                        784.0,
+                        824.0,
                         88.0,
                         22.0
                     ],
@@ -5678,7 +6009,7 @@
                     ],
                     "patching_rect": [
                         690.0,
-                        808.0,
+                        848.0,
                         100.0,
                         22.0
                     ],
@@ -5698,7 +6029,7 @@
                     ],
                     "patching_rect": [
                         800.0,
-                        808.0,
+                        848.0,
                         88.0,
                         22.0
                     ],
@@ -5921,6 +6252,78 @@
                     ],
                     "destination": [
                         "obj-thisdevice",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-dropdown",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-select",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-select",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-scan",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-scan",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-scan",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-dropzone",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-drop",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-drop",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
                         0
                     ]
                 }
@@ -7367,6 +7770,11 @@
             }
         ],
         "parameters": {
+            "obj-ui-scan": [
+                "Rescan Plugins",
+                "Scan",
+                0
+            ],
             "obj-ui-load": [
                 "Load Plugin",
                 "Load",
