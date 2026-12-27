@@ -194,6 +194,8 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
         errors.append("obj-transport must declare '@name ---pdc_transport @clocksource internal'.")
     if not vst_box or "@transport ---pdc_transport" not in vst_box.get("text", ""):
         errors.append("obj-vst must declare '@transport ---pdc_transport'.")
+    if not vst_box or "@floateditorwindow 1" not in vst_box.get("text", ""):
+        errors.append("obj-vst must declare '@floateditorwindow 1' so clicking Ableton never hides the plugin UI.")
 
     # --- Check 3: Zero bounding-box overlaps across all interactive controls ---
     for i in range(len(interactive_rects)):

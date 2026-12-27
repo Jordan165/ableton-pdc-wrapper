@@ -4863,11 +4863,11 @@
                     "patching_rect": [
                         30.0,
                         170.0,
-                        290.0,
+                        395.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "vst~ 2 2 @autosave 1 @transport ---pdc_transport",
+                    "text": "vst~ 2 2 @autosave 1 @floateditorwindow 1 @transport ---pdc_transport",
                     "varname": "vst_host"
                 }
             },
@@ -5011,6 +5011,110 @@
                     "presentation": 0,
                     "text": "deferlow",
                     "varname": "defer_open_ui"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-key",
+                    "maxclass": "newobj",
+                    "numinlets": 0,
+                    "numoutlets": 4,
+                    "outlettype": [
+                        "int",
+                        "int",
+                        "int",
+                        "int"
+                    ],
+                    "patching_rect": [
+                        250.0,
+                        20.0,
+                        55.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "key",
+                    "varname": "key_capture"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-sel-space",
+                    "maxclass": "newobj",
+                    "numinlets": 2,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "bang",
+                        ""
+                    ],
+                    "patching_rect": [
+                        250.0,
+                        52.0,
+                        62.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "select 32",
+                    "varname": "select_spacebar"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-space-play",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        250.0,
+                        84.0,
+                        102.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "toggle_live_play",
+                    "varname": "msg_toggle_live_play"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-delay-preroll",
+                    "maxclass": "newobj",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        "bang"
+                    ],
+                    "patching_rect": [
+                        500.0,
+                        130.0,
+                        46.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delay",
+                    "varname": "delay_preroll"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-preroll",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        555.0,
+                        130.0,
+                        94.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "preroll_release",
+                    "varname": "msg_preroll_release"
                 }
             },
             {
@@ -5217,8 +5321,9 @@
                     "id": "obj-js-scanner",
                     "maxclass": "newobj",
                     "numinlets": 1,
-                    "numoutlets": 4,
+                    "numoutlets": 5,
                     "outlettype": [
+                        "",
                         "",
                         "",
                         "",
@@ -6721,6 +6826,42 @@
             {
                 "patchline": {
                     "source": [
+                        "obj-key",
+                        0
+                    ],
+                    "destination": [
+                        "obj-sel-space",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-sel-space",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-space-play",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-space-play",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-scanner",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
                         "obj-plugsync",
                         0
                     ],
@@ -6906,6 +7047,42 @@
                     ],
                     "destination": [
                         "obj-thisdevice",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-js-scanner",
+                        4
+                    ],
+                    "destination": [
+                        "obj-delay-preroll",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-delay-preroll",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-preroll",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-preroll",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-scanner",
                         0
                     ]
                 }

@@ -33,19 +33,23 @@
  *   1 -> Shifted tick position (float) for local [transport] inlet 1 (480 ticks/beat)
  *   2 -> UI status message for PDC readout [live.comment]: "set ● PDC: -XX.X ms"
  *   3 -> Latency message for [live.thisdevice]: "latency <samples:int>"
+ *   4 -> High-priority [delay] object for exact <1ms Bar 1 pre-roll ("stop" or <ms:float>)
  */
 
 inlets = 1;
-outlets = 4;
+outlets = 5;
 autowatch = 1;
 
 var TICKS_PER_BEAT = 480.0;
 var STRUCTURE_DEBOUNCE_MS = 80;
 var LATENCY_DEBOUNCE_MS = 40;
 var FALLBACK_POLL_MS = 5000;
-var DRIFT_THRESHOLD_TICKS = 6.0;
+var DRIFT_THRESHOLD_TICKS = 15.0;
+var POST_START_GRACE_MS = 250;
 var LOOP_BACKWARD_JUMP_TICKS = 60.0;
 var LOCK_DETECT_CONSECUTIVE_LIMIT = 5;
+var SPACEBAR_DEBOUNCE_MS = 150;
+var SHARED_DICT_NAME = "pdc_wrapper_shared_prefs";
 
 var isInitialized = false;
 var isScanning = false;
@@ -67,8 +71,10 @@ var prevHostTicks = -1.0;
 var localTransportRunning = 0;
 var inPreroll = false;
 var inLoopTail = false;
+var inStopTail = false;
 var pendingLoopTargetTicks = 0.0;
 var lastCorrectedTargetTicks = -1.0;
+var ignoreDriftUntilMs = 0;
 var clockLockStreak = 0;
 var clockLockedWarning = false;
 
@@ -77,8 +83,9 @@ var latencyObservers = [];
 var structureTask = null;
 var latencyTask = null;
 var pollTask = null;
-var prerollTask = null;
 var loopTailTask = null;
+var stopTailTask = null;
+var sharedPrefsDict = null;
 
 // -----------------------------------------------------------------------------
 // LiveAPI Safe Helpers
@@ -533,27 +540,57 @@ function sendTransportMeta() {
     outlet(0, "timesig", hostSigNum, hostSigDen);
 }
 
+function nowMs() {
+    return (new Date()).getTime();
+}
+
+function getPrefsDict() {
+    if (sharedPrefsDict) {
+        return sharedPrefsDict;
+    }
+    if (typeof Dict === "undefined") {
+        return null;
+    }
+    try {
+        sharedPrefsDict = new Dict(SHARED_DICT_NAME);
+        return sharedPrefsDict;
+    } catch (e) {
+        return null;
+    }
+}
+
+function cancelPrerollDelay() {
+    outlet(4, "stop");
+}
+
 function startLocalTransportAt(ticks) {
     var safeTicks = Math.max(0.0, isFinite(ticks) ? ticks : 0.0);
+    cancelPrerollDelay();
+    cancelTask(loopTailTask);
+    cancelTask(stopTailTask);
     inPreroll = false;
     inLoopTail = false;
+    inStopTail = false;
     sendTransportMeta();
     outlet(1, safeTicks);
     outlet(0, 1);
     localTransportRunning = 1;
     lastCorrectedTargetTicks = safeTicks;
+    ignoreDriftUntilMs = nowMs() + POST_START_GRACE_MS;
 }
 
-function stopLocalTransportAt(ticks) {
-    cancelTask(prerollTask);
+function stopLocalTransportNow(resetToTicks) {
+    cancelPrerollDelay();
     cancelTask(loopTailTask);
+    cancelTask(stopTailTask);
     inPreroll = false;
     inLoopTail = false;
+    inStopTail = false;
     localTransportRunning = 0;
     lastCorrectedTargetTicks = -1.0;
     outlet(0, 0);
-    if (ticks !== undefined && isFinite(ticks) && ticks >= 0) {
-        outlet(1, ticks);
+    if (resetToTicks !== undefined && isFinite(resetToTicks) && resetToTicks >= 0) {
+        outlet(1, resetToTicks);
     }
 }
 
@@ -562,6 +599,11 @@ function onPrerollRelease() {
         return;
     }
     startLocalTransportAt(0.0);
+}
+
+// Max message entrypoint wired from high-priority [delay] -> [message preroll_release]
+function preroll_release() {
+    onPrerollRelease();
 }
 
 function onLoopTailRelease() {
@@ -577,14 +619,22 @@ function onLoopTailRelease() {
         localTransportRunning = 1;
     }
     lastCorrectedTargetTicks = target;
+    ignoreDriftUntilMs = nowMs() + POST_START_GRACE_MS;
+}
+
+function onStopTailRelease() {
+    if (!isInitialized || hostPlaying !== 0 || !inStopTail) {
+        return;
+    }
+    // Stop cleanly after the final upstream latency tail has drained — no sudden jump to 0!
+    stopLocalTransportNow();
 }
 
 function schedulePrerollRelease(delayMs) {
-    if (!prerollTask) {
-        prerollTask = new Task(onPrerollRelease, this);
-    }
-    prerollTask.cancel();
-    prerollTask.schedule(Math.max(1, Math.round(delayMs)));
+    var ms = Math.max(1.0, Number(delayMs) || 1.0);
+    // Drive high-priority Max [delay] object via outlet 4 (<1ms precision, zero JS jitter)
+    outlet(4, "stop");
+    outlet(4, ms);
 }
 
 function scheduleLoopTailRelease(delayMs, targetTicks) {
@@ -594,6 +644,15 @@ function scheduleLoopTailRelease(delayMs, targetTicks) {
     }
     loopTailTask.cancel();
     loopTailTask.schedule(Math.max(1, Math.round(delayMs)));
+}
+
+function scheduleStopTailRelease(delayMs) {
+    inStopTail = true;
+    if (!stopTailTask) {
+        stopTailTask = new Task(onStopTailRelease, this);
+    }
+    stopTailTask.cancel();
+    stopTailTask.schedule(Math.max(1, Math.round(delayMs)));
 }
 
 function refreshSongMetaFromLiveSet(readSongTime) {
@@ -637,13 +696,15 @@ function refreshSongMetaFromLiveSet(readSongTime) {
 /**
  * Aligns local transport immediately to `hostRawBeats - upstreamLatencyMs`.
  * Handles Bar 1.1.1 pre-roll accurately by holding the local transport stopped at 0
- * for the exact remaining latency duration instead of clamping and running unshifted.
+ * for the exact remaining latency duration via high-priority Max [delay].
  */
 function resyncTransportImmediate() {
-    cancelTask(prerollTask);
+    cancelPrerollDelay();
     cancelTask(loopTailTask);
+    cancelTask(stopTailTask);
     inPreroll = false;
     inLoopTail = false;
+    inStopTail = false;
 
     var hostTicks = Math.max(0.0, hostRawBeats * TICKS_PER_BEAT);
     var latencyTicks = getLatencyTicks(upstreamLatencyMs, hostBpm);
@@ -675,7 +736,7 @@ function emitPdcReadout(latencyMs) {
 }
 
 // -----------------------------------------------------------------------------
-// Message Handlers (from plugsync~, transport, vst~, and live.thisdevice)
+// Message Handlers (from plugsync~, transport, vst~, key, and live.thisdevice)
 // -----------------------------------------------------------------------------
 
 function host_state(playing) {
@@ -689,8 +750,18 @@ function host_state(playing) {
             refreshSongMetaFromLiveSet(true);
             resyncTransportImmediate();
         } else {
-            stopLocalTransportAt(0.0);
             prevHostTicks = -1.0;
+            cancelPrerollDelay();
+            cancelTask(loopTailTask);
+            inPreroll = false;
+            inLoopTail = false;
+            // Let local transport finish the final upstreamLatencyMs audio drain smoothly
+            // instead of snapping LFOs/envelopes to 0 mid-tail!
+            if (upstreamLatencyMs > 1.0 && localTransportRunning === 1) {
+                scheduleStopTailRelease(upstreamLatencyMs);
+            } else {
+                stopLocalTransportNow();
+            }
         }
     }
 }
@@ -708,16 +779,14 @@ function host_ticks(rawBeats) {
 
     var hostTicks = beats * TICKS_PER_BEAT;
     var latencyTicks = getLatencyTicks(upstreamLatencyMs, hostBpm);
-    var ticksPerMs = getTicksPerMs(hostBpm);
 
     // 1. Detect backward jump (loop wrap in Ableton Live):
-    //    Keep local transport finishing the last `upstreamLatencyMs` of the previous loop
-    //    (because that audio is still flowing out of the upstream latency devices),
+    //    Keep local transport finishing the last `upstreamLatencyMs` of the previous loop,
     //    then snap cleanly to `hostTicks` (loop start) after `upstreamLatencyMs`.
     if (prevHostTicks >= 0.0 && (prevHostTicks - hostTicks) > LOOP_BACKWARD_JUMP_TICKS) {
         prevHostTicks = hostTicks;
         if (upstreamLatencyMs > 1.0 && localTransportRunning === 1) {
-            cancelTask(prerollTask);
+            cancelPrerollDelay();
             inPreroll = false;
             inLoopTail = true;
             scheduleLoopTailRelease(upstreamLatencyMs, hostTicks);
@@ -736,14 +805,12 @@ function host_ticks(rawBeats) {
 
     if (inPreroll) {
         if (hostTicks >= latencyTicks) {
-            cancelTask(prerollTask);
             startLocalTransportAt(Math.max(0.0, hostTicks - latencyTicks));
         }
         return;
     }
 
     // 3. Steady-state closed-loop check:
-    //    If hostTicks somehow jumped below latencyTicks, re-enter pre-roll cleanly.
     if (latencyTicks > 0.01 && hostTicks < latencyTicks) {
         resyncTransportImmediate();
         return;
@@ -763,7 +830,12 @@ function host_ticks(rawBeats) {
  * Verifies the actual transport position against `hostTicks - latencyTicks` and corrects drift.
  */
 function local_ticks(actualLocalTicks) {
-    if (hostPlaying !== 1 || inPreroll || inLoopTail || localTransportRunning !== 1) {
+    if (hostPlaying !== 1 || inPreroll || inLoopTail || inStopTail || localTransportRunning !== 1) {
+        return;
+    }
+
+    // Never re-seek during the 250ms post-start grace window (prevents Beat 1 double-trigger glitches)
+    if (nowMs() < ignoreDriftUntilMs) {
         return;
     }
 
@@ -805,6 +877,44 @@ function local_ticks(actualLocalTicks) {
             clockLockedWarning = false;
             emitPdcReadout(upstreamLatencyMs);
         }
+    }
+}
+
+/**
+ * Forward Spacebar Play/Stop to Ableton Live even when the floating `vst~` editor window
+ * has keyboard focus. Uses a shared Dict timestamp debounce so multiple PDC_Wrapper
+ * instances never double-toggle and typing spaces in Search never triggers Play/Stop.
+ */
+function toggle_live_play() {
+    var now = nowMs();
+    var d = getPrefsDict();
+    if (d) {
+        try {
+            if (d.contains("last_space_ms")) {
+                var lastMs = Number(d.get("last_space_ms")) || 0;
+                if ((now - lastMs) < SPACEBAR_DEBOUNCE_MS) {
+                    return;
+                }
+            }
+            d.set("last_space_ms", now);
+        } catch (e) {
+            // Ignore Dict errors
+        }
+    }
+
+    try {
+        var songApi = new LiveAPI(null, "live_set");
+        if (!songApi || !songApi.id || parseInt(songApi.id, 10) === 0) {
+            return;
+        }
+        var isPlaying = getSafeNumber(songApi, "is_playing", hostPlaying);
+        if (isPlaying) {
+            songApi.call("stop_playing");
+        } else {
+            songApi.call("start_playing");
+        }
+    } catch (e) {
+        // Ignore if LiveAPI is temporarily unavailable
     }
 }
 
@@ -910,16 +1020,17 @@ function bang() {
 
 function notifydeleted() {
     isInitialized = false;
+    cancelPrerollDelay();
     cancelTask(structureTask);
     cancelTask(latencyTask);
     cancelTask(pollTask);
-    cancelTask(prerollTask);
     cancelTask(loopTailTask);
+    cancelTask(stopTailTask);
     structureTask = null;
     latencyTask = null;
     pollTask = null;
-    prerollTask = null;
     loopTailTask = null;
+    stopTailTask = null;
     disposeObservers(structuralObservers);
     disposeObservers(latencyObservers);
 }
@@ -938,14 +1049,19 @@ if (typeof module !== "undefined" && module.exports) {
         host_timesig: host_timesig,
         host_bpm: host_bpm,
         hosted_latency: hosted_latency,
+        preroll_release: preroll_release,
         onPrerollRelease: onPrerollRelease,
         onLoopTailRelease: onLoopTailRelease,
+        onStopTailRelease: onStopTailRelease,
+        toggle_live_play: toggle_live_play,
+        clearGraceForTest: function () { ignoreDriftUntilMs = 0; },
         getUpstreamLatencyMs: function () { return upstreamLatencyMs; },
         getTransportState: function () {
             return {
                 localTransportRunning: localTransportRunning,
                 inPreroll: inPreroll,
                 inLoopTail: inLoopTail,
+                inStopTail: inStopTail,
                 clockLockedWarning: clockLockedWarning
             };
         }

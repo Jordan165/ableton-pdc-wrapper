@@ -24,8 +24,9 @@ const require = createRequire(import.meta.url);
 // -----------------------------------------------------------------------------
 
 const lom = new Map();
-const scannerOut = { 0: [], 1: [], 2: [], 3: [] };
+const scannerOut = { 0: [], 1: [], 2: [], 3: [], 4: [] };
 let currentThisDeviceId = 0;
+const liveApiCalls = [];
 
 function reg(id, props) {
     lom.set(id, { id, ...props });
@@ -39,7 +40,7 @@ function idList(...ids) {
 }
 
 globalThis.inlets = 1;
-globalThis.outlets = 4;
+globalThis.outlets = 5;
 globalThis.autowatch = 1;
 globalThis.post = () => {};
 globalThis.outlet = (idx, ...args) => {
@@ -86,6 +87,26 @@ globalThis.LiveAPI = class {
         const v = obj[prop];
         return Array.isArray(v) ? v : [v];
     }
+    call(method, ...args) {
+        liveApiCalls.push([this.id, method, ...args]);
+        const obj = lom.get(this.id);
+        if (obj && method === "start_playing") obj.is_playing = 1;
+        if (obj && method === "stop_playing") obj.is_playing = 0;
+    }
+};
+
+const sharedDictStore = {};
+globalThis.Dict = class MockDict {
+    constructor(name) {
+        if (!sharedDictStore[name]) sharedDictStore[name] = {};
+        this._store = sharedDictStore[name];
+    }
+    contains(k) { return k in this._store; }
+    get(k) { return this._store[k]; }
+    set(k, v) { this._store[k] = v; }
+    remove(k) { delete this._store[k]; }
+    import_json() {}
+    export_json() {}
 };
 
 const scanner = require("./src/pdc_scanner.js");
@@ -112,6 +133,7 @@ reg(1, {
     signature_numerator: 4,
     signature_denominator: 4,
     current_song_time: 0.0,
+    is_playing: 0,
 });
 
 currentThisDeviceId = 203;
@@ -119,32 +141,37 @@ scanner.init();
 assert.equal(scanner.getUpstreamLatencyMs(), 80.0, "Scanner must report 80.0 ms");
 assert.ok(Math.abs(scanner.computeShiftedTicks(4800.0, 80.0, 120.0) - (4800.0 - 76.8)) < 1e-6);
 
-// Test A: Starting at Bar 1.1.1 (0.0 beats) with 80ms latency MUST hold local transport in pre-roll!
+// Test A: Starting at Bar 1.1.1 (0.0 beats) with 80ms latency MUST hold local transport in pre-roll
+// and schedule high-priority Max [delay] via outlet 4!
 scannerOut[0].length = 0;
 scannerOut[1].length = 0;
+scannerOut[4].length = 0;
 scanner.host_state(1);
 assert.equal(scanner.getTransportState().inPreroll, true, "Bar 1.1.1 start must enter pre-roll hold");
 assert.equal(scanner.getTransportState().localTransportRunning, 0, "Local transport must NOT start early at t=0");
 assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], [0], "Must send 0 (stopped) during pre-roll");
 assert.deepEqual(scannerOut[1][scannerOut[1].length - 1], [0.0], "Must hold position at 0.0 during pre-roll");
+assert.ok(Math.abs(scannerOut[4][scannerOut[4].length - 1][0] - 80.0) < 1e-6, "Outlet 4 must schedule exact 80ms [delay]");
 
-// When pre-roll fires at t=80ms, local transport starts at 0.0 (exact beat 1.1.1 alignment!)
+// When high-priority [delay] fires at t=80ms, local transport starts cleanly at 0.0
 scannerOut[0].length = 0;
 scannerOut[1].length = 0;
-scanner.onPrerollRelease();
+scanner.preroll_release();
 assert.equal(scanner.getTransportState().inPreroll, false);
 assert.equal(scanner.getTransportState().localTransportRunning, 1);
 assert.deepEqual(scannerOut[1][scannerOut[1].length - 1], [0.0]);
 assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], [1]);
 
-// Test B: Closed-loop drift check during playback (host at 4.0 beats = 1920 ticks, target = 1843.2)
+// Test B: Post-start 250ms grace window prevents Beat 1 double-seek glitch; after grace, drift > 15 ticks corrects!
 scannerOut[0].length = 0;
 scannerOut[1].length = 0;
 scanner.host_ticks(4.0);
 assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], ["bang"], "Must poll local transport outlet 7");
-// If local transport drifted by +25 ticks (1868.2), closed-loop corrects back to 1843.2
 scanner.local_ticks(1868.2);
-assert.ok(Math.abs(scannerOut[1][scannerOut[1].length - 1][0] - (1920.0 - 76.8)) < 1e-6, "Must correct drift > 6 ticks");
+assert.equal(scannerOut[1].length, 0, "Grace window must suppress Beat 1 double-seek glitch");
+scanner.clearGraceForTest();
+scanner.local_ticks(1868.2);
+assert.ok(Math.abs(scannerOut[1][scannerOut[1].length - 1][0] - (1920.0 - 76.8)) < 1e-6, "Must correct drift > 15 ticks after grace");
 
 // Test C: Loop wrap (from 4.0 beats -> 0.0 beats) enters smooth loop-tail instead of cutting off early!
 scannerOut[0].length = 0;
@@ -156,8 +183,19 @@ scanner.onLoopTailRelease();
 assert.equal(scanner.getTransportState().inLoopTail, false);
 assert.deepEqual(scannerOut[1][scannerOut[1].length - 1], [0.0], "Loop tail release must snap cleanly to loop start");
 
-// Test D: Starting at Bar 5.1.1 (16.0 beats = 7680 ticks >= 76.8) starts immediately at 7603.2
+// Test D: Pressing Stop preserves 80ms stop-tail drain instead of snapping LFOs/envelopes to 0 mid-audio!
+scannerOut[0].length = 0;
+scannerOut[1].length = 0;
 scanner.host_state(0);
+assert.equal(scanner.getTransportState().inStopTail, true, "Stop must enter smooth stop-tail drain");
+assert.equal(scanner.getTransportState().localTransportRunning, 1, "Local transport must finish draining 80ms tail");
+assert.equal(scannerOut[1].length, 0, "Stop must NOT jerk transport to 0 mid-tail");
+scanner.onStopTailRelease();
+assert.equal(scanner.getTransportState().inStopTail, false);
+assert.equal(scanner.getTransportState().localTransportRunning, 0);
+assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], [0], "Stop tail release must cleanly stop local transport");
+
+// Test E: Starting at Bar 5.1.1 (16.0 beats = 7680 ticks >= 76.8) starts immediately at 7603.2
 lom.get(1).current_song_time = 16.0;
 scannerOut[0].length = 0;
 scannerOut[1].length = 0;
@@ -167,7 +205,8 @@ assert.equal(scanner.getTransportState().localTransportRunning, 1);
 assert.ok(Math.abs(scannerOut[1][scannerOut[1].length - 1][0] - (7680.0 - 76.8)) < 1e-6);
 assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], [1]);
 
-// Test E: M4L clock-lock detection (if host forces local_ticks == hostTicks 5 times in a row)
+// Test F: M4L clock-lock detection (after grace window)
+scanner.clearGraceForTest();
 scanner.host_ticks(20.0); // 9600 ticks, target = 9523.2
 for (let i = 0; i < 5; i++) {
     scanner.local_ticks(9600.0);
@@ -177,6 +216,15 @@ assert.ok(
     scannerOut[2][scannerOut[2].length - 1][1].includes("M4L Lock"),
     "UI label must surface M4L Lock diagnostic if host blocks named transport"
 );
+
+// Test G: Spacebar toggle_live_play forwards Play/Stop to Live AND debounces multi-instance double-fire!
+liveApiCalls.length = 0;
+lom.get(1).is_playing = 0;
+scanner.toggle_live_play();
+assert.deepEqual(liveApiCalls[0], [1, "start_playing"], "Spacebar must start Ableton Live playback");
+// Immediate second call from a 2nd PDC_Wrapper instance within 150ms MUST be debounced!
+scanner.toggle_live_play();
+assert.equal(liveApiCalls.length, 1, "Multi-instance Spacebar debounce must prevent double-toggle");
 
 scanner.hosted_latency(256);
 assert.deepEqual(scannerOut[3][scannerOut[3].length - 1], ["latency", 256]);

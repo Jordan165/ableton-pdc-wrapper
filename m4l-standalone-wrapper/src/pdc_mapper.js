@@ -702,6 +702,17 @@ function search_key(asciiCode) {
     if (isNaN(code)) {
         return;
     }
+    if (code === 32) {
+        // Prevent [key] Spacebar Play/Stop handler from firing while typing spaces in Search
+        var d = getPrefsDict();
+        if (d) {
+            try {
+                d.set("last_space_ms", (new Date()).getTime());
+            } catch (e) {
+                // Ignore Dict errors
+            }
+        }
+    }
     if (code === 13 || code === 3) {
         pendingEnterLoad = true;
         return;

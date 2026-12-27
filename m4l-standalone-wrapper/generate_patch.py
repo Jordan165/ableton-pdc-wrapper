@@ -852,11 +852,11 @@ def build_standalone_maxpat() -> dict[str, Any]:
     boxes.append(
         _newobj(
             "obj-vst",
-            "vst~ 2 2 @autosave 1 @transport ---pdc_transport",
+            "vst~ 2 2 @autosave 1 @floateditorwindow 1 @transport ---pdc_transport",
             2,
             8,
             ["signal", "signal", "", "", "", "", "", ""],
-            [30.0, 170.0, 290.0, 22.0],
+            [30.0, 170.0, 395.0, 22.0],
             "vst_host",
         )
     )
@@ -870,6 +870,15 @@ def build_standalone_maxpat() -> dict[str, Any]:
     # Direct Open UI path (bypasses JS queue for immediate hosted window open/focus)
     boxes.append(_message("obj-msg-open-ui", "open", [80.0, 110.0, 40.0, 22.0], "msg_open_ui"))
     boxes.append(_newobj("obj-defer-open", "deferlow", 1, 1, [""], [80.0, 140.0, 60.0, 22.0], "defer_open_ui"))
+
+    # Spacebar Play/Stop forwarding when floating vst~ editor window has keyboard focus
+    boxes.append(_newobj("obj-key", "key", 0, 4, ["int", "int", "int", "int"], [250.0, 20.0, 55.0, 22.0], "key_capture"))
+    boxes.append(_newobj("obj-sel-space", "select 32", 2, 2, ["bang", ""], [250.0, 52.0, 62.0, 22.0], "select_spacebar"))
+    boxes.append(_message("obj-msg-space-play", "toggle_live_play", [250.0, 84.0, 102.0, 22.0], "msg_toggle_live_play"))
+
+    # High-priority Max [delay] for sub-millisecond Bar 1.1.1 pre-roll release
+    boxes.append(_newobj("obj-delay-preroll", "delay", 2, 1, ["bang"], [500.0, 130.0, 46.0, 22.0], "delay_preroll"))
+    boxes.append(_message("obj-msg-preroll", "preroll_release", [555.0, 130.0, 94.0, 22.0], "msg_preroll_release"))
 
     # Throttled plugsync~ -> pdc_scanner.js (~33Hz ticks, zero UI thread flooding)
     boxes.append(
@@ -909,8 +918,8 @@ def build_standalone_maxpat() -> dict[str, Any]:
             "obj-js-scanner",
             "js pdc_scanner.js",
             1,
-            4,
-            ["", "", "", ""],
+            5,
+            ["", "", "", "", ""],
             [360.0, 130.0, 125.0, 22.0],
             "pdc_scanner_js",
             extra={
@@ -1019,6 +1028,11 @@ def build_standalone_maxpat() -> dict[str, Any]:
     lines.append(_line("obj-msg-init", 0, "obj-js-scanner", 0))
     lines.append(_line("obj-msg-init", 0, "obj-js-mapper", 0))
 
+    # Spacebar Play/Stop forwarding from floating vst~ window -> Live transport
+    lines.append(_line("obj-key", 0, "obj-sel-space", 0))
+    lines.append(_line("obj-sel-space", 0, "obj-msg-space-play", 0))
+    lines.append(_line("obj-msg-space-play", 0, "obj-js-scanner", 0))
+
     # Throttled plugsync~ -> pdc_scanner.js
     lines.append(_line("obj-plugsync", 0, "obj-chg-state", 0))
     lines.append(_line("obj-chg-state", 0, "obj-prep-state", 0))
@@ -1032,7 +1046,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
     lines.append(_line("obj-slim-ticks", 0, "obj-prep-ticks", 0))
     lines.append(_line("obj-prep-ticks", 0, "obj-js-scanner", 0))
 
-    # pdc_scanner.js -> local ---pdc_transport (+ closed-loop raw ticks feedback), PDC UI label, and live.thisdevice latency
+    # pdc_scanner.js -> local ---pdc_transport (+ closed-loop ticks), high-priority pre-roll delay, UI label, latency
     lines.append(_line("obj-js-scanner", 0, "obj-transport", 0))
     lines.append(_line("obj-js-scanner", 1, "obj-transport", 1))
     lines.append(_line("obj-transport", 7, "obj-prep-local-ticks", 0))
@@ -1040,6 +1054,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
     lines.append(_line("obj-js-scanner", 2, "obj-ui-pdc-label", 0))
     lines.append(_line("obj-js-scanner", 3, "obj-defer-lat", 0))
     lines.append(_line("obj-defer-lat", 0, "obj-thisdevice", 0))
+    lines.append(_line("obj-js-scanner", 4, "obj-delay-preroll", 0))
+    lines.append(_line("obj-delay-preroll", 0, "obj-msg-preroll", 0))
+    lines.append(_line("obj-msg-preroll", 0, "obj-js-scanner", 0))
 
     # Smart Plugin Browser controls -> pdc_mapper.js
     lines.append(_line("obj-ui-search", 0, "obj-route-search", 0))
