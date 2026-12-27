@@ -251,6 +251,21 @@ globalThis.Folder = class MockFolder {
     close() {}
 };
 
+// Mock shared Max Dict for Favorites/Recents/Format persistence
+const mockDictStore = {};
+globalThis.Dict = class MockDict {
+    constructor(name) {
+        if (!mockDictStore[name]) mockDictStore[name] = {};
+        this._store = mockDictStore[name];
+    }
+    contains(k) { return k in this._store; }
+    get(k) { return this._store[k]; }
+    set(k, v) { this._store[k] = v; }
+    remove(k) { delete this._store[k]; }
+    import_json() {}
+    export_json() {}
+};
+
 const mapper = require("./src/pdc_mapper.js");
 mapper.init();
 
@@ -265,9 +280,50 @@ assert.deepEqual(
 assert.equal(boxState["plugin_dropdown"].items.length, 4, "Dropdown must have placeholder + 3 plugins");
 assert.equal(boxState["plugin_dropdown"].items[0], "Select Plugin (3)...");
 
-// Selecting item 2 ("ShaperBox 3 [VST3]") from dropdown must load via `plug <fullPath>`
+// Test Live Multi-Token Search ("fab q") -> hides placeholder & filters dropdown to 1 match
+mapper.search_text("fab q");
+assert.equal(boxState["search_placeholder"].hidden, 1, "Placeholder must hide while searching");
+assert.equal(boxState["plugin_dropdown"].items[0], "Matches (1/3)...");
+assert.equal(boxState["plugin_dropdown"].items[1], "FabFilter Pro-Q 3 [VST3]");
+
+// Test Enter-to-load top search match
 mapperOut[3].length = 0;
-mapper.select_plugin(2);
+mapper.search_key(13);
+mapper.search_text("shaper");
+assert.deepEqual(
+    mapperOut[3][0],
+    ["plug", "/Library/Audio/Plug-Ins/VST3/Cableguys/ShaperBox 3.vst3"],
+    "Pressing Enter in search box must load top matching plugin immediately"
+);
+assert.equal(mapper.getRecentPaths()[0], "/Library/Audio/Plug-Ins/VST3/Cableguys/ShaperBox 3.vst3");
+
+// Test Clear Search -> restores placeholder & full dropdown (with Recent pinned at top!)
+mapper.clear_search();
+assert.equal(boxState["search_placeholder"].hidden, 0, "Placeholder must return when search cleared");
+assert.ok(boxState["plugin_dropdown"].items[1].startsWith("\u21BA ShaperBox 3"), "Recent plugin must appear pinned at top");
+assert.equal(boxState["plugin_dropdown"].items[2], "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500", "Divider must separate pinned items");
+
+// Test ★ Favorite Toggle -> pins ★ ShaperBox 3 at top (and deduplicates from Recents!)
+mapper.toggle_favorite(1);
+assert.deepEqual(mapper.getFavoritePaths(), ["/Library/Audio/Plug-Ins/VST3/Cableguys/ShaperBox 3.vst3"]);
+assert.ok(boxState["plugin_dropdown"].items[1].startsWith("\u2605 ShaperBox 3"), "Favorite must be pinned with ★");
+assert.equal(boxState["fav_btn"].value, 1, "Favorite button must highlight when loaded plugin is favorited");
+
+// Test Format Filter Cycling: ALL -> VST3 (2 plugins) -> AU (1 plugin) -> VST (0) -> ALL
+mapper.cycle_format();
+assert.equal(mapper.getFormatFilter(), "VST3");
+assert.equal(boxState["plugin_dropdown"].items[0], "VST3 (2)...");
+mapper.cycle_format();
+assert.equal(mapper.getFormatFilter(), "AU");
+assert.equal(boxState["plugin_dropdown"].items[0], "AU (1)...");
+assert.equal(boxState["plugin_dropdown"].items[1], "ValhallaVintageVerb [AU]");
+mapper.cycle_format(); // VST
+mapper.cycle_format(); // back to ALL
+assert.equal(mapper.getFormatFilter(), "ALL");
+
+// Selecting item 1 ("★ ShaperBox 3 [VST3]") from dropdown must load via `plug <fullPath>`
+mapperOut[3].length = 0;
+mapper.select_plugin(1);
 assert.deepEqual(
     mapperOut[3][0],
     ["plug", "/Library/Audio/Plug-Ins/VST3/Cableguys/ShaperBox 3.vst3"],
@@ -282,6 +338,7 @@ assert.deepEqual(
     ["plug", "/Library/Audio/Plug-Ins/Components/ValhallaVintageVerb.component"],
     "drop_plugin must strip trailing slash and emit plug <path> to vst~"
 );
+assert.equal(mapper.getRecentPaths()[0], "/Library/Audio/Plug-Ins/Components/ValhallaVintageVerb.component");
 
 // Reject unsupported file types cleanly
 mapperOut[3].length = 0;

@@ -36,7 +36,7 @@ from generate_patch import (
 )
 
 MAC_HFS_EPOCH_OFFSET = 2082844800
-INTERACTIVE_CLASSES = {"live.slider", "live.text", "live.dial", "umenu", "dropfile"}
+INTERACTIVE_CLASSES = {"live.slider", "live.text", "live.dial", "umenu", "dropfile", "textedit"}
 UI_MAX_Y_BOUND = 165.0
 
 
@@ -175,7 +175,15 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
         errors.append(f"Expected exactly {NUM_SLOTS} horizontal live.slider slots, found {slider_count}.")
     if del_count != NUM_SLOTS:
         errors.append(f"Expected exactly {NUM_SLOTS} delete '×' buttons, found {del_count}.")
-    for required_ui in ("plugin_dropdown", "scan_plugins_btn", "plugin_dropzone"):
+    for required_ui in (
+        "plugin_dropdown",
+        "scan_plugins_btn",
+        "plugin_dropzone",
+        "plugin_search",
+        "format_filter_btn",
+        "clear_search_btn",
+        "fav_btn",
+    ):
         if required_ui not in seen_varnames:
             errors.append(f"Missing required UI object varname '{required_ui}'.")
 

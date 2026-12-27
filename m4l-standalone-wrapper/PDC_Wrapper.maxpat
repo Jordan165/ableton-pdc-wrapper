@@ -58,15 +58,15 @@
                     "patching_rect": [
                         30.0,
                         420.0,
-                        140.0,
-                        16.0
+                        120.0,
+                        15.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        6.0,
-                        140.0,
-                        16.0
+                        4.0,
+                        120.0,
+                        15.0
                     ],
                     "text": "No Plugin Loaded",
                     "textcolor": [
@@ -77,6 +77,356 @@
                     ],
                     "textjustification": 0,
                     "varname": "plugin_name_label"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1569,
+                        0.1647,
+                        0.1882,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.6118,
+                        0.6392,
+                        0.6863,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        0.0784,
+                        0.0784,
+                        0.0784,
+                        1.0
+                    ],
+                    "appearance": 0,
+                    "bgcolor": [
+                        0.1569,
+                        0.1647,
+                        0.1882,
+                        1.0
+                    ],
+                    "bgoncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2431,
+                        0.2588,
+                        0.302,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "id": "obj-ui-fav",
+                    "maxclass": "live.text",
+                    "mode": 1,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        156.0,
+                        420.0,
+                        16.0,
+                        15.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        132.0,
+                        4.0,
+                        16.0,
+                        15.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "Off",
+                                "Fav"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Favorite Plugin",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Fav",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u2605",
+                    "texton": "\u2605",
+                    "varname": "fav_btn"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 8.5,
+                    "id": "obj-ui-search-ph",
+                    "ignoreclick": 1,
+                    "maxclass": "live.comment",
+                    "numinlets": 1,
+                    "numoutlets": 0,
+                    "patching_rect": [
+                        30.0,
+                        440.0,
+                        84.0,
+                        14.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        11.0,
+                        23.0,
+                        84.0,
+                        14.0
+                    ],
+                    "text": "Search...",
+                    "textcolor": [
+                        0.4196,
+                        0.4471,
+                        0.502,
+                        1.0
+                    ],
+                    "textjustification": 0,
+                    "varname": "search_placeholder"
+                }
+            },
+            {
+                "box": {
+                    "autoscroll": 1,
+                    "bangmode": 0,
+                    "bgcolor": [
+                        0.0784,
+                        0.0784,
+                        0.0784,
+                        1.0
+                    ],
+                    "border": 1.0,
+                    "bordercolor": [
+                        0.2,
+                        0.2118,
+                        0.251,
+                        1.0
+                    ],
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "id": "obj-ui-search",
+                    "keymode": 1,
+                    "lines": 1,
+                    "maxclass": "textedit",
+                    "nosymquotes": 1,
+                    "numinlets": 1,
+                    "numoutlets": 4,
+                    "outlettype": [
+                        "",
+                        "int",
+                        "",
+                        ""
+                    ],
+                    "outputmode": 1,
+                    "parameter_enable": 0,
+                    "patching_rect": [
+                        30.0,
+                        456.0,
+                        90.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        8.0,
+                        22.0,
+                        90.0,
+                        16.0
+                    ],
+                    "rounded": 3.0,
+                    "tabmode": 0,
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "varname": "plugin_search",
+                    "wordwrap": 0
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1765,
+                        0.1843,
+                        0.2118,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.2471,
+                        0.2667,
+                        0.3137,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "appearance": 0,
+                    "bgcolor": [
+                        0.1569,
+                        0.1647,
+                        0.1882,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2431,
+                        0.2588,
+                        0.302,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 8.5,
+                    "id": "obj-ui-format",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        126.0,
+                        456.0,
+                        32.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        100.0,
+                        22.0,
+                        32.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Format Filter",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Fmt",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "All",
+                    "texton": "All",
+                    "varname": "format_filter_btn"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1765,
+                        0.1843,
+                        0.2118,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.2471,
+                        0.2667,
+                        0.3137,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.6118,
+                        0.6392,
+                        0.6863,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 0,
+                    "bgcolor": [
+                        0.1569,
+                        0.1647,
+                        0.1882,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2431,
+                        0.2588,
+                        0.302,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "id": "obj-ui-search-clear",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        162.0,
+                        456.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        134.0,
+                        22.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Clear Search",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "ClrS",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "clear_search_btn"
                 }
             },
             {
@@ -135,16 +485,16 @@
                     "parameter_enable": 0,
                     "patching_rect": [
                         30.0,
-                        442.0,
+                        478.0,
                         118.0,
-                        19.0
+                        18.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        25.0,
+                        41.0,
                         118.0,
-                        19.0
+                        18.0
                     ],
                     "textcolor": [
                         0.898,
@@ -209,16 +559,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         154.0,
-                        442.0,
+                        478.0,
                         20.0,
-                        19.0
+                        18.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         128.0,
-                        25.0,
+                        41.0,
                         20.0,
-                        19.0
+                        18.0
                     ],
                     "rounded": 3.0,
                     "saved_attribute_attributes": {
@@ -293,16 +643,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         30.0,
-                        468.0,
+                        502.0,
                         66.0,
-                        20.0
+                        18.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        48.0,
+                        62.0,
                         66.0,
-                        20.0
+                        18.0
                     ],
                     "rounded": 3.0,
                     "saved_attribute_attributes": {
@@ -377,16 +727,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         104.0,
-                        468.0,
+                        502.0,
                         66.0,
-                        20.0
+                        18.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         82.0,
-                        48.0,
+                        62.0,
                         66.0,
-                        20.0
+                        18.0
                     ],
                     "rounded": 3.0,
                     "saved_attribute_attributes": {
@@ -418,16 +768,16 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         30.0,
-                        496.0,
+                        526.0,
                         132.0,
-                        16.0
+                        15.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         12.0,
-                        74.0,
+                        85.0,
                         132.0,
-                        16.0
+                        15.0
                     ],
                     "text": "\u25cf PDC: -0.0 ms",
                     "textcolor": [
@@ -464,16 +814,16 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         30.0,
-                        518.0,
+                        546.0,
                         140.0,
-                        20.0
+                        19.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        72.0,
+                        83.0,
                         140.0,
-                        20.0
+                        19.0
                     ],
                     "proportion": 0.5,
                     "rounded": 3,
@@ -540,16 +890,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         30.0,
-                        544.0,
+                        570.0,
                         88.0,
-                        22.0
+                        19.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        96.0,
+                        105.0,
                         88.0,
-                        22.0
+                        19.0
                     ],
                     "rounded": 3.0,
                     "saved_attribute_attributes": {
@@ -624,16 +974,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         126.0,
-                        544.0,
+                        570.0,
                         46.0,
-                        22.0
+                        19.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         102.0,
-                        96.0,
+                        105.0,
                         46.0,
-                        22.0
+                        19.0
                     ],
                     "rounded": 3.0,
                     "saved_attribute_attributes": {
@@ -675,16 +1025,16 @@
                     ],
                     "patching_rect": [
                         30.0,
-                        572.0,
+                        594.0,
                         140.0,
-                        22.0
+                        19.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        122.0,
+                        127.0,
                         140.0,
-                        22.0
+                        19.0
                     ],
                     "rounded": 3.0,
                     "types": [],
@@ -702,16 +1052,16 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         30.0,
-                        598.0,
+                        616.0,
                         132.0,
-                        16.0
+                        15.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         12.0,
-                        125.0,
+                        129.0,
                         132.0,
-                        16.0
+                        15.0
                     ],
                     "text": "Drop .vst3 / .component",
                     "textcolor": [
@@ -749,16 +1099,16 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         30.0,
-                        618.0,
+                        634.0,
                         140.0,
-                        22.0
+                        19.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        122.0,
+                        127.0,
                         140.0,
-                        22.0
+                        19.0
                     ],
                     "proportion": 0.5,
                     "rounded": 3,
@@ -775,16 +1125,16 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         30.0,
-                        646.0,
+                        656.0,
                         140.0,
-                        15.0
+                        14.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         8.0,
-                        148.0,
+                        149.0,
                         140.0,
-                        15.0
+                        14.0
                     ],
                     "text": "Ready",
                     "textcolor": [
@@ -5061,6 +5411,127 @@
             },
             {
                 "box": {
+                    "id": "obj-route-search",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "patching_rect": [
+                        750.0,
+                        50.0,
+                        62.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "route text",
+                    "varname": "route_search_text"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-search-text",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        750.0,
+                        82.0,
+                        118.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend search_text",
+                    "varname": "prep_search_text"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-search-key",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        880.0,
+                        82.0,
+                        114.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend search_key",
+                    "varname": "prep_search_key"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-clear-search",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        975.0,
+                        130.0,
+                        78.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "clear_search",
+                    "varname": "msg_clear_search"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-cycle-fmt",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        945.0,
+                        180.0,
+                        80.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "cycle_format",
+                    "varname": "msg_cycle_format"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-fav",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        880.0,
+                        50.0,
+                        134.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend toggle_favorite",
+                    "varname": "prep_toggle_favorite"
+                }
+            },
+            {
+                "box": {
                     "id": "obj-prep-pname",
                     "maxclass": "newobj",
                     "numinlets": 1,
@@ -6435,6 +6906,138 @@
                     ],
                     "destination": [
                         "obj-thisdevice",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-search",
+                        0
+                    ],
+                    "destination": [
+                        "obj-route-search",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-route-search",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-search-text",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-search-text",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-search",
+                        1
+                    ],
+                    "destination": [
+                        "obj-prep-search-key",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-search-key",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-search-clear",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-clear-search",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-clear-search",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-format",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-cycle-fmt",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-cycle-fmt",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-fav",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-fav",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-fav",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
                         0
                     ]
                 }
@@ -7977,6 +8580,21 @@
             }
         ],
         "parameters": {
+            "obj-ui-fav": [
+                "Favorite Plugin",
+                "Fav",
+                0
+            ],
+            "obj-ui-format": [
+                "Format Filter",
+                "Fmt",
+                0
+            ],
+            "obj-ui-search-clear": [
+                "Clear Search",
+                "ClrS",
+                0
+            ],
             "obj-ui-scan": [
                 "Rescan Plugins",
                 "Scan",

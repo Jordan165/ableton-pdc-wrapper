@@ -108,10 +108,10 @@ def build_standalone_maxpat() -> dict[str, Any]:
     parameters_map: dict[str, list[Any]] = {}
 
     # =========================================================================
-    # 1. Left Column UI Controls (x = 8 to 148, solid buttons appearance: 0)
+    # 1. Left Column UI Controls (x = 8 to 148, exact 156x169 dark Ableton look)
     # =========================================================================
 
-    # Plugin Name Label: [8, 6, 140, 16]
+    # Row 1 (y=4..19): Plugin Name Label [8, 4, 120, 15] + ★ Favorite Toggle [132, 4, 16, 15]
     boxes.append(
         {
             "box": {
@@ -122,9 +122,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "maxclass": "live.comment",
                 "numinlets": 1,
                 "numoutlets": 0,
-                "patching_rect": [30.0, 420.0, 140.0, 16.0],
+                "patching_rect": [30.0, 420.0, 120.0, 15.0],
                 "presentation": 1,
-                "presentation_rect": [8.0, 6.0, 140.0, 16.0],
+                "presentation_rect": [8.0, 4.0, 120.0, 15.0],
                 "text": "No Plugin Loaded",
                 "textcolor": _rgba("#FFFFFF"),
                 "textjustification": 0,
@@ -133,7 +133,191 @@ def build_standalone_maxpat() -> dict[str, Any]:
         }
     )
 
-    # Plugin Dropdown (umenu): [8, 25, 118, 19]
+    # ★ Favorite Toggle (live.text, mode 1, appearance 0 = solid button): [132, 4, 16, 15]
+    boxes.append(
+        {
+            "box": {
+                "activebgcolor": _rgba("#282A30"),
+                "activebgoncolor": _rgba("#F59E0B"),
+                "activetextcolor": _rgba("#9CA3AF"),
+                "activetextoncolor": _rgba("#141414"),
+                "appearance": 0,
+                "bgcolor": _rgba("#282A30"),
+                "bgoncolor": _rgba("#F59E0B"),
+                "bordercolor": _rgba("#3E424D"),
+                "fontface": 1,
+                "fontname": "Ableton Sans Medium",
+                "fontsize": 9.0,
+                "id": "obj-ui-fav",
+                "maxclass": "live.text",
+                "mode": 1,
+                "numinlets": 1,
+                "numoutlets": 2,
+                "outlettype": ["", ""],
+                "parameter_enable": 1,
+                "patching_rect": [156.0, 420.0, 16.0, 15.0],
+                "presentation": 1,
+                "presentation_rect": [132.0, 4.0, 16.0, 15.0],
+                "rounded": 2.0,
+                "saved_attribute_attributes": {
+                    "valueof": {
+                        "parameter_enum": ["Off", "Fav"],
+                        "parameter_invisible": 2,
+                        "parameter_longname": "Favorite Plugin",
+                        "parameter_mmax": 1,
+                        "parameter_shortname": "Fav",
+                        "parameter_type": 2,
+                    }
+                },
+                "text": "\u2605",
+                "texton": "\u2605",
+                "varname": "fav_btn",
+            }
+        }
+    )
+    parameters_map["obj-ui-fav"] = ["Favorite Plugin", "Fav", 0]
+
+    # Row 2 (y=22..38): Live Search [8, 22, 90, 16] + Format Filter [100, 22, 32, 16] + Clear Search × [134, 22, 14, 16]
+    # Placeholder sits visually on top of textedit and is click-through (ignoreclick: 1)
+    boxes.append(
+        {
+            "box": {
+                "fontname": "Ableton Sans Medium",
+                "fontsize": 8.5,
+                "id": "obj-ui-search-ph",
+                "ignoreclick": 1,
+                "maxclass": "live.comment",
+                "numinlets": 1,
+                "numoutlets": 0,
+                "patching_rect": [30.0, 440.0, 84.0, 14.0],
+                "presentation": 1,
+                "presentation_rect": [11.0, 23.0, 84.0, 14.0],
+                "text": "Search...",
+                "textcolor": _rgba("#6B7280"),
+                "textjustification": 0,
+                "varname": "search_placeholder",
+            }
+        }
+    )
+    boxes.append(
+        {
+            "box": {
+                "autoscroll": 1,
+                "bangmode": 0,
+                "bgcolor": _rgba("#141414"),
+                "border": 1.0,
+                "bordercolor": _rgba("#333640"),
+                "fontname": "Ableton Sans Medium",
+                "fontsize": 9.0,
+                "id": "obj-ui-search",
+                "keymode": 1,
+                "lines": 1,
+                "maxclass": "textedit",
+                "nosymquotes": 1,
+                "numinlets": 1,
+                "numoutlets": 4,
+                "outlettype": ["", "int", "", ""],
+                "outputmode": 1,
+                "parameter_enable": 0,
+                "patching_rect": [30.0, 456.0, 90.0, 16.0],
+                "presentation": 1,
+                "presentation_rect": [8.0, 22.0, 90.0, 16.0],
+                "rounded": 3.0,
+                "tabmode": 0,
+                "textcolor": _rgba("#E5E7EB"),
+                "varname": "plugin_search",
+                "wordwrap": 0,
+            }
+        }
+    )
+
+    # Format Filter Cycle Button (All / VST3 / AU / VST): [100, 22, 32, 16]
+    boxes.append(
+        {
+            "box": {
+                "activebgcolor": _rgba("#2D2F36"),
+                "activebgoncolor": _rgba("#3F4450"),
+                "activetextcolor": _rgba("#E5E7EB"),
+                "activetextoncolor": _rgba("#F59E0B"),
+                "appearance": 0,
+                "bgcolor": _rgba("#282A30"),
+                "bordercolor": _rgba("#3E424D"),
+                "fontface": 1,
+                "fontname": "Ableton Sans Medium",
+                "fontsize": 8.5,
+                "id": "obj-ui-format",
+                "maxclass": "live.text",
+                "mode": 0,
+                "numinlets": 1,
+                "numoutlets": 2,
+                "outlettype": ["", ""],
+                "parameter_enable": 1,
+                "patching_rect": [126.0, 456.0, 32.0, 16.0],
+                "presentation": 1,
+                "presentation_rect": [100.0, 22.0, 32.0, 16.0],
+                "rounded": 2.0,
+                "saved_attribute_attributes": {
+                    "valueof": {
+                        "parameter_enum": ["val1", "val2"],
+                        "parameter_invisible": 2,
+                        "parameter_longname": "Format Filter",
+                        "parameter_mmax": 1,
+                        "parameter_shortname": "Fmt",
+                        "parameter_type": 2,
+                    }
+                },
+                "text": "All",
+                "texton": "All",
+                "varname": "format_filter_btn",
+            }
+        }
+    )
+    parameters_map["obj-ui-format"] = ["Format Filter", "Fmt", 0]
+
+    # Clear Search Button (×): [134, 22, 14, 16]
+    boxes.append(
+        {
+            "box": {
+                "activebgcolor": _rgba("#2D2F36"),
+                "activebgoncolor": _rgba("#3F4450"),
+                "activetextcolor": _rgba("#9CA3AF"),
+                "activetextoncolor": _rgba("#FFFFFF"),
+                "appearance": 0,
+                "bgcolor": _rgba("#282A30"),
+                "bordercolor": _rgba("#3E424D"),
+                "fontface": 1,
+                "fontname": "Ableton Sans Medium",
+                "fontsize": 9.0,
+                "id": "obj-ui-search-clear",
+                "maxclass": "live.text",
+                "mode": 0,
+                "numinlets": 1,
+                "numoutlets": 2,
+                "outlettype": ["", ""],
+                "parameter_enable": 1,
+                "patching_rect": [162.0, 456.0, 14.0, 16.0],
+                "presentation": 1,
+                "presentation_rect": [134.0, 22.0, 14.0, 16.0],
+                "rounded": 2.0,
+                "saved_attribute_attributes": {
+                    "valueof": {
+                        "parameter_enum": ["val1", "val2"],
+                        "parameter_invisible": 2,
+                        "parameter_longname": "Clear Search",
+                        "parameter_mmax": 1,
+                        "parameter_shortname": "ClrS",
+                        "parameter_type": 2,
+                    }
+                },
+                "text": "\u00d7",
+                "texton": "\u00d7",
+                "varname": "clear_search_btn",
+            }
+        }
+    )
+    parameters_map["obj-ui-search-clear"] = ["Clear Search", "ClrS", 0]
+
+    # Row 3 (y=41..59): Plugin Dropdown [8, 41, 118, 18] + Rescan ↻ [128, 41, 20, 18]
     boxes.append(
         {
             "box": {
@@ -158,16 +342,15 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "numoutlets": 3,
                 "outlettype": ["int", "", ""],
                 "parameter_enable": 0,
-                "patching_rect": [30.0, 442.0, 118.0, 19.0],
+                "patching_rect": [30.0, 478.0, 118.0, 18.0],
                 "presentation": 1,
-                "presentation_rect": [8.0, 25.0, 118.0, 19.0],
+                "presentation_rect": [8.0, 41.0, 118.0, 18.0],
                 "textcolor": _rgba("#E5E7EB"),
                 "varname": "plugin_dropdown",
             }
         }
     )
 
-    # Refresh / Scan Plugins Button (live.text, mode 0, appearance 0 = solid button): [128, 25, 20, 19]
     boxes.append(
         {
             "box": {
@@ -188,9 +371,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "numoutlets": 2,
                 "outlettype": ["", ""],
                 "parameter_enable": 1,
-                "patching_rect": [154.0, 442.0, 20.0, 19.0],
+                "patching_rect": [154.0, 478.0, 20.0, 18.0],
                 "presentation": 1,
-                "presentation_rect": [128.0, 25.0, 20.0, 19.0],
+                "presentation_rect": [128.0, 41.0, 20.0, 18.0],
                 "rounded": 3.0,
                 "saved_attribute_attributes": {
                     "valueof": {
@@ -210,7 +393,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
     )
     parameters_map["obj-ui-scan"] = ["Rescan Plugins", "Scan", 0]
 
-    # [Load] Button (live.text, mode 0, appearance 0): [8, 48, 66, 20]
+    # Row 4 (y=62..80): [Load] [8, 62, 66, 18] + [Open UI] [82, 62, 66, 18]
     boxes.append(
         {
             "box": {
@@ -231,9 +414,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "numoutlets": 2,
                 "outlettype": ["", ""],
                 "parameter_enable": 1,
-                "patching_rect": [30.0, 468.0, 66.0, 20.0],
+                "patching_rect": [30.0, 502.0, 66.0, 18.0],
                 "presentation": 1,
-                "presentation_rect": [8.0, 48.0, 66.0, 20.0],
+                "presentation_rect": [8.0, 62.0, 66.0, 18.0],
                 "rounded": 3.0,
                 "saved_attribute_attributes": {
                     "valueof": {
@@ -253,7 +436,6 @@ def build_standalone_maxpat() -> dict[str, Any]:
     )
     parameters_map["obj-ui-load"] = ["Load Plugin", "Load", 0]
 
-    # [Open UI] Button (live.text, mode 0, appearance 0): [82, 48, 66, 20]
     boxes.append(
         {
             "box": {
@@ -274,9 +456,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "numoutlets": 2,
                 "outlettype": ["", ""],
                 "parameter_enable": 1,
-                "patching_rect": [104.0, 468.0, 66.0, 20.0],
+                "patching_rect": [104.0, 502.0, 66.0, 18.0],
                 "presentation": 1,
-                "presentation_rect": [82.0, 48.0, 66.0, 20.0],
+                "presentation_rect": [82.0, 62.0, 66.0, 18.0],
                 "rounded": 3.0,
                 "saved_attribute_attributes": {
                     "valueof": {
@@ -296,7 +478,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
     )
     parameters_map["obj-ui-open"] = ["Open Plugin UI", "Open UI", 0]
 
-    # PDC Status Readout (live.comment, green #4ADE80): [12, 74, 132, 16]
+    # Row 5 (y=83..102): PDC Status Readout [12, 85, 132, 15] on Dark Panel [8, 83, 140, 19]
     boxes.append(
         {
             "box": {
@@ -307,9 +489,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "maxclass": "live.comment",
                 "numinlets": 1,
                 "numoutlets": 0,
-                "patching_rect": [30.0, 496.0, 132.0, 16.0],
+                "patching_rect": [30.0, 526.0, 132.0, 15.0],
                 "presentation": 1,
-                "presentation_rect": [12.0, 74.0, 132.0, 16.0],
+                "presentation_rect": [12.0, 85.0, 132.0, 15.0],
                 "text": "\u25CF PDC: -0.0 ms",
                 "textcolor": _rgba("#4ADE80"),
                 "textjustification": 0,
@@ -317,8 +499,6 @@ def build_standalone_maxpat() -> dict[str, Any]:
             }
         }
     )
-
-    # PDC Status Background (panel, #141414, rounded 3): [8, 72, 140, 20]
     boxes.append(
         {
             "box": {
@@ -332,9 +512,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "mode": 0,
                 "numinlets": 1,
                 "numoutlets": 0,
-                "patching_rect": [30.0, 518.0, 140.0, 20.0],
+                "patching_rect": [30.0, 546.0, 140.0, 19.0],
                 "presentation": 1,
-                "presentation_rect": [8.0, 72.0, 140.0, 20.0],
+                "presentation_rect": [8.0, 83.0, 140.0, 19.0],
                 "proportion": 0.5,
                 "rounded": 3,
                 "varname": "pdc_status_bg",
@@ -342,7 +522,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
         }
     )
 
-    # [Map] Toggle (live.text, mode 1, appearance 0, active bg amber #F59E0B): [8, 96, 88, 22]
+    # Row 6 (y=105..124): [Map] Toggle [8, 105, 88, 19] + [Clear] [102, 105, 46, 19]
     boxes.append(
         {
             "box": {
@@ -364,9 +544,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "numoutlets": 2,
                 "outlettype": ["", ""],
                 "parameter_enable": 1,
-                "patching_rect": [30.0, 544.0, 88.0, 22.0],
+                "patching_rect": [30.0, 570.0, 88.0, 19.0],
                 "presentation": 1,
-                "presentation_rect": [8.0, 96.0, 88.0, 22.0],
+                "presentation_rect": [8.0, 105.0, 88.0, 19.0],
                 "rounded": 3.0,
                 "saved_attribute_attributes": {
                     "valueof": {
@@ -386,7 +566,6 @@ def build_standalone_maxpat() -> dict[str, Any]:
     )
     parameters_map["obj-ui-map"] = ["Map Mode", "Map", 0]
 
-    # [Clear] Button (live.text, mode 0, appearance 0): [102, 96, 46, 22]
     boxes.append(
         {
             "box": {
@@ -407,9 +586,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "numoutlets": 2,
                 "outlettype": ["", ""],
                 "parameter_enable": 1,
-                "patching_rect": [126.0, 544.0, 46.0, 22.0],
+                "patching_rect": [126.0, 570.0, 46.0, 19.0],
                 "presentation": 1,
-                "presentation_rect": [102.0, 96.0, 46.0, 22.0],
+                "presentation_rect": [102.0, 105.0, 46.0, 19.0],
                 "rounded": 3.0,
                 "saved_attribute_attributes": {
                     "valueof": {
@@ -429,7 +608,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
     )
     parameters_map["obj-ui-clear"] = ["Clear Maps", "Clear", 0]
 
-    # Dedicated Drag-and-Drop Zone (`dropfile` + styled dark container): [8, 122, 140, 22]
+    # Row 7 (y=127..146): Dedicated Drag-and-Drop Zone [8, 127, 140, 19]
     boxes.append(
         {
             "box": {
@@ -442,9 +621,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "numinlets": 1,
                 "numoutlets": 2,
                 "outlettype": ["", ""],
-                "patching_rect": [30.0, 572.0, 140.0, 22.0],
+                "patching_rect": [30.0, 594.0, 140.0, 19.0],
                 "presentation": 1,
-                "presentation_rect": [8.0, 122.0, 140.0, 22.0],
+                "presentation_rect": [8.0, 127.0, 140.0, 19.0],
                 "rounded": 3.0,
                 "types": [],
                 "varname": "plugin_dropzone",
@@ -461,9 +640,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "maxclass": "live.comment",
                 "numinlets": 1,
                 "numoutlets": 0,
-                "patching_rect": [30.0, 598.0, 132.0, 16.0],
+                "patching_rect": [30.0, 616.0, 132.0, 15.0],
                 "presentation": 1,
-                "presentation_rect": [12.0, 125.0, 132.0, 16.0],
+                "presentation_rect": [12.0, 129.0, 132.0, 15.0],
                 "text": "Drop .vst3 / .component",
                 "textcolor": _rgba("#9CA3AF"),
                 "textjustification": 1,
@@ -485,9 +664,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "mode": 0,
                 "numinlets": 1,
                 "numoutlets": 0,
-                "patching_rect": [30.0, 618.0, 140.0, 22.0],
+                "patching_rect": [30.0, 634.0, 140.0, 19.0],
                 "presentation": 1,
-                "presentation_rect": [8.0, 122.0, 140.0, 22.0],
+                "presentation_rect": [8.0, 127.0, 140.0, 19.0],
                 "proportion": 0.5,
                 "rounded": 3,
                 "varname": "dropzone_bg",
@@ -495,7 +674,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
         }
     )
 
-    # Status Hint (live.comment, muted grey #888888): [8, 148, 140, 15]
+    # Row 8 (y=149..163): Status Hint [8, 149, 140, 14]
     boxes.append(
         {
             "box": {
@@ -505,9 +684,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "maxclass": "live.comment",
                 "numinlets": 1,
                 "numoutlets": 0,
-                "patching_rect": [30.0, 646.0, 140.0, 15.0],
+                "patching_rect": [30.0, 656.0, 140.0, 14.0],
                 "presentation": 1,
-                "presentation_rect": [8.0, 148.0, 140.0, 15.0],
+                "presentation_rect": [8.0, 149.0, 140.0, 14.0],
                 "text": "Ready",
                 "textcolor": _rgba("#888888"),
                 "textjustification": 0,
@@ -783,6 +962,14 @@ def build_standalone_maxpat() -> dict[str, Any]:
     boxes.append(_message("obj-msg-scan", "scan_plugins", [880.0, 130.0, 82.0, 22.0], "msg_scan_plugins"))
     boxes.append(_newobj("obj-prep-drop", "prepend drop_plugin", 1, 1, [""], [820.0, 180.0, 114.0, 22.0], "prep_drop_plugin"))
 
+    # Smart Plugin Browser routers (Search text/key, Clear Search, Format Filter, ★ Favorite)
+    boxes.append(_newobj("obj-route-search", "route text", 1, 2, ["", ""], [750.0, 50.0, 62.0, 22.0], "route_search_text"))
+    boxes.append(_newobj("obj-prep-search-text", "prepend search_text", 1, 1, [""], [750.0, 82.0, 118.0, 22.0], "prep_search_text"))
+    boxes.append(_newobj("obj-prep-search-key", "prepend search_key", 1, 1, [""], [880.0, 82.0, 114.0, 22.0], "prep_search_key"))
+    boxes.append(_message("obj-msg-clear-search", "clear_search", [975.0, 130.0, 78.0, 22.0], "msg_clear_search"))
+    boxes.append(_message("obj-msg-cycle-fmt", "cycle_format", [945.0, 180.0, 80.0, 22.0], "msg_cycle_format"))
+    boxes.append(_newobj("obj-prep-fav", "prepend toggle_favorite", 1, 1, [""], [880.0, 50.0, 134.0, 22.0], "prep_toggle_favorite"))
+
     # vst~ Outlet Routing (with speedlim 30 on incoming param feedback so heavy UIs stay smooth)
     boxes.append(_newobj("obj-prep-pname", "prepend param_name", 1, 1, [""], [220.0, 230.0, 120.0, 22.0], "prep_param_name"))
     boxes.append(_newobj("obj-route-lat", "route -10", 1, 2, ["", ""], [220.0, 270.0, 65.0, 22.0], "route_latency"))
@@ -853,6 +1040,19 @@ def build_standalone_maxpat() -> dict[str, Any]:
     lines.append(_line("obj-js-scanner", 2, "obj-ui-pdc-label", 0))
     lines.append(_line("obj-js-scanner", 3, "obj-defer-lat", 0))
     lines.append(_line("obj-defer-lat", 0, "obj-thisdevice", 0))
+
+    # Smart Plugin Browser controls -> pdc_mapper.js
+    lines.append(_line("obj-ui-search", 0, "obj-route-search", 0))
+    lines.append(_line("obj-route-search", 0, "obj-prep-search-text", 0))
+    lines.append(_line("obj-prep-search-text", 0, "obj-js-mapper", 0))
+    lines.append(_line("obj-ui-search", 1, "obj-prep-search-key", 0))
+    lines.append(_line("obj-prep-search-key", 0, "obj-js-mapper", 0))
+    lines.append(_line("obj-ui-search-clear", 0, "obj-msg-clear-search", 0))
+    lines.append(_line("obj-msg-clear-search", 0, "obj-js-mapper", 0))
+    lines.append(_line("obj-ui-format", 0, "obj-msg-cycle-fmt", 0))
+    lines.append(_line("obj-msg-cycle-fmt", 0, "obj-js-mapper", 0))
+    lines.append(_line("obj-ui-fav", 0, "obj-prep-fav", 0))
+    lines.append(_line("obj-prep-fav", 0, "obj-js-mapper", 0))
 
     # UI Buttons, Dropdown, & Dropfile -> vst~ & pdc_mapper.js
     lines.append(_line("obj-ui-dropdown", 0, "obj-prep-select", 0))

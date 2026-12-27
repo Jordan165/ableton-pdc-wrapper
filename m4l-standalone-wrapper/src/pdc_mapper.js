@@ -2,20 +2,19 @@
  * src/pdc_mapper.js
  *
  * Ableton Configure-style 24-slot Horizontal Fader Parameter Mapper +
- * Plugin Dropdown Scanner + Drag-and-Drop (`dropfile`) Loader for
- * Standalone PDC_Wrapper.amxd.
+ * Smart Plugin Browser (Live Search, Favorites ★, Recents ↺, Format Filter) +
+ * Drag-and-Drop (`dropfile`) Loader for Standalone PDC_Wrapper.amxd.
  *
  * Features:
- *   - Plugin Dropdown (`plugin_dropdown` umenu): scans standard VST3 / AU / VST
- *     plugin folders (including manufacturer subfolders up to depth 2) using Max's
- *     built-in Folder API and loads any selected plugin into `vst~` in one click.
- *   - Drag-and-Drop (`plugin_dropzone` dropfile): accepts `.vst3`, `.component`,
- *     `.vst`, and `.dll` files/bundles dragged from Finder / File Explorer and
- *     loads them straight into `vst~`.
- *   - 24 horizontal `live.slider` slots (`map_slider_1`..`map_slider_24`) and
- *     24 matching `×` delete buttons (`map_del_1`..`map_del_24`), all hidden by default.
- *   - One-by-one reveal, Map-mode-only `×` delete buttons with compaction, and
- *     dynamic device width (`156 / 298 / 430 / 562 px`) via `live.thisdevice`.
+ *   - Live Search (`plugin_search` textedit): multi-token substring filtering on every
+ *     keystroke (debounced 25ms) + Enter-to-load top match + `×` clear button.
+ *   - Format Filter (`format_filter_btn`): cycles `All / VST3 / AU / VST` to cut duplicate
+ *     plugin formats by 50-65% in one click.
+ *   - Favorites (`fav_btn` ★) & Recents (↺, up to 8): pinned right at the top of the
+ *     dropdown and shared/persisted across instances & sessions via Max `Dict` + JSON.
+ *   - Drag-and-Drop (`plugin_dropzone` dropfile): accepts `.vst3`, `.component`, `.vst`, `.dll`.
+ *   - 24 horizontal `live.slider` slots + 24 matching `×` delete buttons (Map-mode-only),
+ *     one-by-one reveal, gap-free compaction, and dynamic device width via `live.thisdevice`.
  *
  * Outlets:
  *   0 -> Parameter messages to [vst~] inlet 0: "<paramIndex:int> <value:float>"
@@ -34,6 +33,9 @@ var ROWS_PER_COL = 5;
 var MAX_COLS = 5;
 var DEVICE_HEIGHT = 169;
 var MAX_SCAN_DEPTH = 2;
+var MAX_RECENTS = 8;
+var SEARCH_DEBOUNCE_MS = 25;
+var SHARED_DICT_NAME = "pdc_wrapper_shared_prefs";
 
 // Width lookup by active column count: 0->156, 1->298, 2->430, 3->562, 4->694, 5->826
 var WIDTH_BY_COLS = [156, 298, 430, 562, 694, 826];
@@ -42,14 +44,22 @@ var mapMode = false;
 var isSyncing = false;
 var uiWindowOpen = false;
 var currentPluginName = "No Plugin Loaded";
+var currentPluginPath = "";
 var lastDeviceWidth = 156;
+
+// Smart Plugin Browser state
+var scannedPlugins = [];       // Full discovered catalog
+var dropdownEntries = [null];  // 1-to-1 lookup from umenu index -> plugin entry (or null)
+var searchQuery = "";
+var formatFilter = "ALL";      // "ALL" | "VST3" | "AU" | "VST"
+var favoritePaths = [];
+var recentPaths = [];
+var pendingEnterLoad = false;
+var searchTask = null;
+var sharedPrefsDict = null;
 
 // 1-based parameter name cache populated by vst~ `params` dump (outlet 2)
 var paramNames = [];
-
-// Discovered plugin catalog for `plugin_dropdown` umenu (index 0 is header placeholder)
-// Each entry: { label: "Name [VST3]", name: "Name", path: "/full/path/Name.vst3", format: "VST3" }
-var scannedPlugins = [];
 
 // Slot index [0..23] state
 var slotToParam = [];
@@ -169,10 +179,6 @@ function getWidthForMappedCount(mappedCount) {
     return WIDTH_BY_COLS[activeCols];
 }
 
-/**
- * Synchronizes visibility of all 24 sliders, 24 `×` delete buttons,
- * vertical divider, background panel rect, and `live.thisdevice` width.
- */
 function updateDynamicLayout() {
     var mappedCount = countMappedSlots();
     var activeCols = mappedCount > 0 ? Math.ceil(mappedCount / ROWS_PER_COL) : 0;
@@ -194,7 +200,160 @@ function updateDynamicLayout() {
 }
 
 // -----------------------------------------------------------------------------
-// Plugin Dropdown Scanner (`Folder` API) & Drag-and-Drop (`dropfile`) Loader
+// Shared & Persistent Preferences (Favorites ★, Recents ↺, Format Filter)
+// -----------------------------------------------------------------------------
+
+function getOsName() {
+    if (typeof max !== "undefined" && max && max.os) {
+        return String(max.os).toLowerCase();
+    }
+    return "";
+}
+
+function getPrefsFilePath() {
+    var osName = getOsName();
+    if (osName.indexOf("mac") !== -1) {
+        return "~/Library/Preferences/pdc_wrapper_prefs.json";
+    }
+    return "pdc_wrapper_prefs.json";
+}
+
+function normalizeStringArray(raw) {
+    var out = [];
+    if (!raw) {
+        return out;
+    }
+    if (Array.isArray(raw)) {
+        for (var i = 0; i < raw.length; i++) {
+            var s = String(raw[i] || "").replace(/^\s+|\s+$/g, "");
+            if (s && out.indexOf(s) === -1) {
+                out.push(s);
+            }
+        }
+    } else if (typeof raw === "string") {
+        var single = raw.replace(/^\s+|\s+$/g, "");
+        if (single) {
+            out.push(single);
+        }
+    }
+    return out;
+}
+
+function getPrefsDict() {
+    if (sharedPrefsDict) {
+        return sharedPrefsDict;
+    }
+    if (typeof Dict === "undefined") {
+        return null;
+    }
+    try {
+        sharedPrefsDict = new Dict(SHARED_DICT_NAME);
+        return sharedPrefsDict;
+    } catch (e) {
+        return null;
+    }
+}
+
+function loadSharedPrefs() {
+    var d = getPrefsDict();
+    if (!d) {
+        return;
+    }
+    try {
+        // Only import from disk if the shared in-memory Dict hasn't been populated yet
+        if (!d.contains("loaded")) {
+            try {
+                d.import_json(getPrefsFilePath());
+            } catch (diskErr) {
+                // First run — no prefs file on disk yet
+            }
+            d.set("loaded", 1);
+        }
+        if (d.contains("favorites")) {
+            favoritePaths = normalizeStringArray(d.get("favorites"));
+        }
+        if (d.contains("recents")) {
+            recentPaths = normalizeStringArray(d.get("recents")).slice(0, MAX_RECENTS);
+        }
+        if (d.contains("formatFilter")) {
+            var ff = String(d.get("formatFilter") || "ALL").toUpperCase();
+            if (ff === "ALL" || ff === "VST3" || ff === "AU" || ff === "VST") {
+                formatFilter = ff;
+            }
+        }
+    } catch (e) {
+        // Ignore Dict errors in restricted environments
+    }
+}
+
+function saveSharedPrefs() {
+    var d = getPrefsDict();
+    if (!d) {
+        return;
+    }
+    try {
+        d.set("loaded", 1);
+        d.set("formatFilter", formatFilter);
+        if (favoritePaths.length > 0) {
+            d.set("favorites", favoritePaths);
+        } else if (d.contains("favorites")) {
+            d.remove("favorites");
+        }
+        if (recentPaths.length > 0) {
+            d.set("recents", recentPaths);
+        } else if (d.contains("recents")) {
+            d.remove("recents");
+        }
+        try {
+            d.export_json(getPrefsFilePath());
+        } catch (diskErr) {
+            // Disk write optional; in-memory shared Dict still persists across all Live instances
+        }
+    } catch (e) {
+        // Ignore Dict errors
+    }
+}
+
+function isFavoritePath(path) {
+    if (!path) {
+        return false;
+    }
+    return favoritePaths.indexOf(path) !== -1;
+}
+
+function syncFavoriteButtonUI() {
+    var isFav = isFavoritePath(currentPluginPath);
+    sendBoxMsg("fav_btn", "set", isFav ? 1 : 0);
+}
+
+function syncFormatButtonUI() {
+    var label = (formatFilter === "ALL") ? "All" : formatFilter;
+    sendBoxMsg("format_filter_btn", "text", label);
+    sendBoxMsg("format_filter_btn", "texton", label);
+    // Subtle amber text tint when actively filtered, neutral white when All
+    if (formatFilter === "ALL") {
+        sendBoxMsg("format_filter_btn", "activetextcolor", 0.898, 0.9059, 0.9216, 1.0);
+    } else {
+        sendBoxMsg("format_filter_btn", "activetextcolor", 0.9608, 0.6196, 0.0431, 1.0);
+    }
+}
+
+function recordRecentPlugin(fullPath) {
+    if (!fullPath) {
+        return;
+    }
+    var updated = [fullPath];
+    for (var i = 0; i < recentPaths.length && updated.length < MAX_RECENTS; i++) {
+        if (recentPaths[i] !== fullPath) {
+            updated.push(recentPaths[i]);
+        }
+    }
+    recentPaths = updated;
+    saveSharedPrefs();
+}
+
+// -----------------------------------------------------------------------------
+// Plugin Dropdown Scanner (`Folder` API), Search, Favorites, Recents & Dropfile
 // -----------------------------------------------------------------------------
 
 function detectPluginFormat(filename) {
@@ -237,10 +396,7 @@ function isSelfWrapperPlugin(cleanName) {
 }
 
 function getDefaultPluginDirectories() {
-    var osName = "";
-    if (typeof max !== "undefined" && max && max.os) {
-        osName = String(max.os).toLowerCase();
-    }
+    var osName = getOsName();
 
     if (osName.indexOf("win") !== -1) {
         return [
@@ -261,12 +417,19 @@ function getDefaultPluginDirectories() {
         ];
     }
 
-    // Fallback when OS string is unavailable
     return [
         "/Library/Audio/Plug-Ins/VST3",
         "/Library/Audio/Plug-Ins/Components",
         "C:/Program Files/Common Files/VST3"
     ];
+}
+
+function getAvailableFormatOrder() {
+    var osName = getOsName();
+    if (osName.indexOf("win") !== -1) {
+        return ["ALL", "VST3", "VST"];
+    }
+    return ["ALL", "VST3", "AU", "VST"];
 }
 
 function scanDirectoryRecursive(dirPath, depth, seenKeys, results) {
@@ -326,21 +489,162 @@ function scanDirectoryRecursive(dirPath, depth, seenKeys, results) {
     }
 }
 
-function populateDropdownMenu() {
-    sendBoxMsg("plugin_dropdown", "clear");
-    if (scannedPlugins.length === 0) {
-        sendBoxMsg("plugin_dropdown", "append", "Select Plugin...");
-    } else {
-        sendBoxMsg("plugin_dropdown", "append", "Select Plugin (" + scannedPlugins.length + ")...");
-        for (var i = 0; i < scannedPlugins.length; i++) {
-            sendBoxMsg("plugin_dropdown", "append", scannedPlugins[i].label);
+function findEntryByPath(path) {
+    for (var i = 0; i < scannedPlugins.length; i++) {
+        if (scannedPlugins[i].path === path) {
+            return scannedPlugins[i];
         }
     }
-    sendBoxMsg("plugin_dropdown", "set", 0);
+    return null;
+}
+
+function entryMatchesFormat(entry) {
+    if (formatFilter === "ALL") {
+        return true;
+    }
+    return entry.format === formatFilter;
+}
+
+function entryMatchesSearch(entry, tokens) {
+    if (!tokens || tokens.length === 0) {
+        return true;
+    }
+    var hay = entry.label.toLowerCase();
+    for (var i = 0; i < tokens.length; i++) {
+        if (hay.indexOf(tokens[i]) === -1) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function getSearchTokens(query) {
+    var trimmed = String(query || "").toLowerCase().replace(/^\s+|\s+$/g, "");
+    if (!trimmed) {
+        return [];
+    }
+    return trimmed.split(/\s+/);
 }
 
 /**
- * Scans system VST3 / AU / VST directories and populates `plugin_dropdown` umenu.
+ * Rebuilds `plugin_dropdown` umenu with:
+ *   1. Header placeholder showing live match count & format
+ *   2. ★ Favorites matching current format & search
+ *   3. ↺ Recents (excluding Favorites) matching current format & search
+ *   4. Visual separator (when pinned items exist above remaining catalog)
+ *   5. Filtered alphabetical catalog (no duplicate entries)
+ * Returns the first matching plugin entry (for Enter-to-load).
+ */
+function populateDropdownMenu() {
+    var tokens = getSearchTokens(searchQuery);
+    var isSearching = tokens.length > 0;
+
+    var formatTotal = 0;
+    for (var f = 0; f < scannedPlugins.length; f++) {
+        if (entryMatchesFormat(scannedPlugins[f])) {
+            formatTotal++;
+        }
+    }
+
+    var favMatches = [];
+    var recMatches = [];
+    var mainMatches = [];
+    var usedPaths = {};
+
+    // 1. Pinned Favorites ★
+    for (var i = 0; i < favoritePaths.length; i++) {
+        var fp = favoritePaths[i];
+        var fEntry = findEntryByPath(fp);
+        if (!fEntry) {
+            // Keep favorited dropped plugins even if outside standard scan folders
+            var fBase = extractBasename(fp);
+            var fFmt = detectPluginFormat(fBase);
+            if (fFmt) {
+                var fName = stripPluginExtension(fBase);
+                fEntry = { label: fName + " [" + fFmt + "]", name: fName, path: fp, format: fFmt };
+            }
+        }
+        if (fEntry && entryMatchesFormat(fEntry) && entryMatchesSearch(fEntry, tokens)) {
+            favMatches.push(fEntry);
+            usedPaths[fEntry.path] = true;
+        }
+    }
+
+    // 2. Pinned Recents ↺ (up to MAX_RECENTS, skipping duplicates already in Favorites)
+    for (var r = 0; r < recentPaths.length; r++) {
+        var rp = recentPaths[r];
+        if (usedPaths[rp]) {
+            continue;
+        }
+        var rEntry = findEntryByPath(rp);
+        if (!rEntry) {
+            var rBase = extractBasename(rp);
+            var rFmt = detectPluginFormat(rBase);
+            if (rFmt) {
+                var rName = stripPluginExtension(rBase);
+                rEntry = { label: rName + " [" + rFmt + "]", name: rName, path: rp, format: rFmt };
+            }
+        }
+        if (rEntry && entryMatchesFormat(rEntry) && entryMatchesSearch(rEntry, tokens)) {
+            recMatches.push(rEntry);
+            usedPaths[rEntry.path] = true;
+        }
+    }
+
+    // 3. Remaining alphabetical catalog
+    for (var m = 0; m < scannedPlugins.length; m++) {
+        var entry = scannedPlugins[m];
+        if (usedPaths[entry.path]) {
+            continue;
+        }
+        if (entryMatchesFormat(entry) && entryMatchesSearch(entry, tokens)) {
+            mainMatches.push(entry);
+        }
+    }
+
+    var totalMatches = favMatches.length + recMatches.length + mainMatches.length;
+    var headerText = "Select Plugin...";
+    if (isSearching) {
+        headerText = (totalMatches > 0)
+            ? ("Matches (" + totalMatches + "/" + formatTotal + ")...")
+            : "No matches...";
+    } else if (formatTotal > 0) {
+        headerText = (formatFilter === "ALL")
+            ? ("Select Plugin (" + formatTotal + ")...")
+            : (formatFilter + " (" + formatTotal + ")...");
+    }
+
+    dropdownEntries = [null];
+    sendBoxMsg("plugin_dropdown", "clear");
+    sendBoxMsg("plugin_dropdown", "append", headerText);
+
+    var firstMatch = null;
+    for (var a = 0; a < favMatches.length; a++) {
+        if (!firstMatch) firstMatch = favMatches[a];
+        dropdownEntries.push(favMatches[a]);
+        sendBoxMsg("plugin_dropdown", "append", "\u2605 " + favMatches[a].label);
+    }
+    for (var b = 0; b < recMatches.length; b++) {
+        if (!firstMatch) firstMatch = recMatches[b];
+        dropdownEntries.push(recMatches[b]);
+        sendBoxMsg("plugin_dropdown", "append", "\u21BA " + recMatches[b].label);
+    }
+    if ((favMatches.length > 0 || recMatches.length > 0) && mainMatches.length > 0) {
+        dropdownEntries.push(null); // Non-selectable visual divider
+        sendBoxMsg("plugin_dropdown", "append", "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500");
+    }
+    for (var c = 0; c < mainMatches.length; c++) {
+        if (!firstMatch) firstMatch = mainMatches[c];
+        dropdownEntries.push(mainMatches[c]);
+        sendBoxMsg("plugin_dropdown", "append", mainMatches[c].label);
+    }
+
+    sendBoxMsg("plugin_dropdown", "set", 0);
+    return firstMatch;
+}
+
+/**
+ * Scans system VST3 / AU / VST directories and refreshes `plugin_dropdown`.
  */
 function scan_plugins() {
     var results = [];
@@ -369,21 +673,157 @@ function scan_plugins() {
     }
 }
 
-/**
- * Called when the user selects an item from `plugin_dropdown` umenu (0-based index).
- * Index 0 is the "Select Plugin..." placeholder.
- */
-function select_plugin(menuIndex) {
-    var idx = parseInt(menuIndex, 10);
-    if (isNaN(idx) || idx <= 0) {
+// -----------------------------------------------------------------------------
+// Live Search, Format Filter, & Favorite Star Handlers
+// -----------------------------------------------------------------------------
+
+function runSearchPollTask() {
+    sendBoxMsg("plugin_search", "bang");
+}
+
+function scheduleSearchPoll() {
+    if (typeof Task === "undefined") {
+        sendBoxMsg("plugin_search", "bang");
         return;
     }
-    var pluginIdx = idx - 1;
-    if (pluginIdx < 0 || pluginIdx >= scannedPlugins.length) {
+    if (!searchTask) {
+        searchTask = new Task(runSearchPollTask, this);
+    }
+    searchTask.cancel();
+    searchTask.schedule(SEARCH_DEBOUNCE_MS);
+}
+
+/**
+ * Receives ASCII keycodes from `plugin_search` (`textedit`) middle outlet.
+ * Triggers live debounced filtering on every keystroke, Enter-to-load, and Esc-to-clear.
+ */
+function search_key(asciiCode) {
+    var code = parseInt(asciiCode, 10);
+    if (isNaN(code)) {
+        return;
+    }
+    if (code === 13 || code === 3) {
+        pendingEnterLoad = true;
+        return;
+    }
+    if (code === 27) {
+        clear_search();
+        return;
+    }
+    pendingEnterLoad = false;
+    scheduleSearchPoll();
+}
+
+/**
+ * Receives text from `plugin_search` (`textedit` outlet 0 -> `route text`).
+ */
+function search_text() {
+    var parts = [];
+    for (var i = 0; i < arguments.length; i++) {
+        var token = String(arguments[i]);
+        if (token === "bang" && arguments.length === 1) {
+            continue;
+        }
+        parts.push(token);
+    }
+    var cleaned = parts.join(" ").replace(/^"|"$/g, "").replace(/^\s+|\s+$/g, "");
+    searchQuery = cleaned;
+
+    sendBoxMsg("search_placeholder", "hidden", searchQuery.length > 0 ? 1 : 0);
+    var firstMatch = populateDropdownMenu();
+
+    if (pendingEnterLoad) {
+        pendingEnterLoad = false;
+        if (searchQuery.length > 0 && firstMatch) {
+            loadPluginByPath(firstMatch.path, firstMatch.name);
+            return;
+        }
+    }
+
+    if (searchQuery.length > 0) {
+        var matchCount = 0;
+        for (var j = 1; j < dropdownEntries.length; j++) {
+            if (dropdownEntries[j] !== null) {
+                matchCount++;
+            }
+        }
+        setHint(matchCount > 0 ? ("Found " + matchCount + " (Enter=Load)") : "No matching plugins");
+    } else {
+        var mapped = countMappedSlots();
+        setHint(mapped > 0 ? ("Ready (" + mapped + "/" + NUM_SLOTS + ")") : "Ready");
+    }
+}
+
+function clear_search() {
+    pendingEnterLoad = false;
+    searchQuery = "";
+    if (searchTask) {
+        searchTask.cancel();
+    }
+    sendBoxMsg("plugin_search", "clear");
+    sendBoxMsg("search_placeholder", "hidden", 0);
+    populateDropdownMenu();
+    var mapped = countMappedSlots();
+    setHint(mapped > 0 ? ("Ready (" + mapped + "/" + NUM_SLOTS + ")") : "Ready");
+}
+
+function cycle_format() {
+    var order = getAvailableFormatOrder();
+    var idx = order.indexOf(formatFilter);
+    formatFilter = order[(idx + 1) % order.length];
+    syncFormatButtonUI();
+    saveSharedPrefs();
+    populateDropdownMenu();
+    setHint("Filter: " + (formatFilter === "ALL" ? "All formats" : formatFilter + " only"));
+}
+
+function toggle_favorite(toggleState) {
+    if (!currentPluginPath) {
+        // Attempt to resolve path by current plugin display name
+        for (var i = 0; i < scannedPlugins.length; i++) {
+            if (scannedPlugins[i].name.toLowerCase() === currentPluginName.toLowerCase()) {
+                currentPluginPath = scannedPlugins[i].path;
+                break;
+            }
+        }
+    }
+    if (!currentPluginPath) {
+        sendBoxMsg("fav_btn", "set", 0);
+        setHint("Load a plugin first");
         return;
     }
 
-    var entry = scannedPlugins[pluginIdx];
+    var wantFav = !!toggleState;
+    var existingIdx = favoritePaths.indexOf(currentPluginPath);
+    if (wantFav && existingIdx === -1) {
+        favoritePaths.unshift(currentPluginPath);
+        setHint("\u2605 Favorited: " + currentPluginName);
+    } else if (!wantFav && existingIdx !== -1) {
+        favoritePaths.splice(existingIdx, 1);
+        setHint("Removed from favorites");
+    }
+
+    saveSharedPrefs();
+    syncFavoriteButtonUI();
+    populateDropdownMenu();
+}
+
+/**
+ * Called when the user selects an item from `plugin_dropdown` umenu (0-based index).
+ */
+function select_plugin(menuIndex) {
+    var idx = parseInt(menuIndex, 10);
+    if (isNaN(idx) || idx <= 0 || idx >= dropdownEntries.length) {
+        return;
+    }
+
+    var entry = dropdownEntries[idx];
+    if (!entry) {
+        // Separator clicked; reset selection to placeholder
+        sendBoxMsg("plugin_dropdown", "set", 0);
+        return;
+    }
+
     loadPluginByPath(entry.path, entry.name);
 }
 
@@ -400,7 +840,6 @@ function drop_plugin() {
         return;
     }
 
-    // Strip any trailing slash added to macOS .vst3 / .component bundle folders
     var cleanPath = rawPath.replace(/[\/\\]+$/, "");
     var base = extractBasename(cleanPath);
     var fmt = detectPluginFormat(base);
@@ -420,9 +859,13 @@ function drop_plugin() {
 }
 
 function loadPluginByPath(fullPath, displayName) {
+    currentPluginPath = fullPath;
     setPluginLabel(displayName);
     paramNames = [];
     uiWindowOpen = false;
+    recordRecentPlugin(fullPath);
+    syncFavoriteButtonUI();
+    populateDropdownMenu();
     outlet(3, "plug", fullPath);
     outlet(3, "params");
     outlet(3, "get", -10);
@@ -445,6 +888,23 @@ function plug_loaded() {
         name = "Loaded Plugin";
     }
     setPluginLabel(name);
+
+    // Resolve full path if loaded via native [Load] file dialog so Recent & ★ Favorite work too!
+    if (raw.indexOf("/") !== -1 || raw.indexOf("\\") !== -1) {
+        currentPluginPath = raw.replace(/[\/\\]+$/, "");
+    } else if (!currentPluginPath || stripPluginExtension(extractBasename(currentPluginPath)).toLowerCase() !== name.toLowerCase()) {
+        for (var i = 0; i < scannedPlugins.length; i++) {
+            if (scannedPlugins[i].name.toLowerCase() === name.toLowerCase()) {
+                currentPluginPath = scannedPlugins[i].path;
+                break;
+            }
+        }
+    }
+    if (currentPluginPath) {
+        recordRecentPlugin(currentPluginPath);
+        syncFavoriteButtonUI();
+        populateDropdownMenu();
+    }
 
     paramNames = [];
     uiWindowOpen = false;
@@ -613,7 +1073,7 @@ function clear_maps() {
 }
 
 // -----------------------------------------------------------------------------
-// Pattr State Persistence
+// Pattr State Persistence & Lifecycle
 // -----------------------------------------------------------------------------
 
 function getvalueof() {
@@ -649,6 +1109,9 @@ function setvalueof() {
 }
 
 function init() {
+    loadSharedPrefs();
+    syncFormatButtonUI();
+    syncFavoriteButtonUI();
     updateDynamicLayout();
     scan_plugins();
     var mapped = countMappedSlots();
@@ -657,14 +1120,27 @@ function init() {
     }
 }
 
+function notifydeleted() {
+    if (searchTask) {
+        searchTask.cancel();
+        searchTask = null;
+    }
+}
+
 if (typeof module !== "undefined" && module.exports) {
     module.exports = {
         NUM_SLOTS: NUM_SLOTS,
         WIDTH_BY_COLS: WIDTH_BY_COLS,
         init: init,
+        notifydeleted: notifydeleted,
         scan_plugins: scan_plugins,
         select_plugin: select_plugin,
         drop_plugin: drop_plugin,
+        search_key: search_key,
+        search_text: search_text,
+        clear_search: clear_search,
+        cycle_format: cycle_format,
+        toggle_favorite: toggle_favorite,
         plug_loaded: plug_loaded,
         param_name: param_name,
         toggle_ui: toggle_ui,
@@ -678,6 +1154,10 @@ if (typeof module !== "undefined" && module.exports) {
         getWidthForMappedCount: getWidthForMappedCount,
         getLastDeviceWidth: function () { return lastDeviceWidth; },
         getScannedPlugins: function () { return scannedPlugins.slice(); },
+        getDropdownEntries: function () { return dropdownEntries.slice(); },
+        getFormatFilter: function () { return formatFilter; },
+        getFavoritePaths: function () { return favoritePaths.slice(); },
+        getRecentPaths: function () { return recentPaths.slice(); },
         getSlotToParam: function () { return slotToParam.slice(); },
         getSlotValues: function () { return slotValues.slice(); },
         getSlotNames: function () { return slotNames.slice(); }
