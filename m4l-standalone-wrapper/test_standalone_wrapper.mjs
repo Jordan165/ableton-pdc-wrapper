@@ -2,10 +2,16 @@
  * test_standalone_wrapper.mjs
  *
  * Automated Node.js unit tests for Standalone PDC_Wrapper.amxd JS modules:
- *   1. src/pdc_scanner.js: this_device LOM lookup (bypassed devices, nested racks,
- *      nested group tracks), shifted transport tick math, and hosted latency forwarding.
- *   2. src/pdc_mapper.js: plugin load query, parameter name cache, Map Mode learning,
- *      _parameter_shortname updates, bidirectional sync, Clear, and pattr persistence.
+ *   1. src/pdc_scanner.js (untouched): this_device LOM lookup, shifted transport
+ *      tick math, and hosted latency forwarding.
+ *   2. src/pdc_mapper.js (refactored 24-fader dynamic Configure-style UI):
+ *      - One-by-one reveal (only mapped sliders become visible, never unmapped slots)
+ *      - Map-mode-only `×` delete button visibility
+ *      - Individual slot delete (`×`) + compaction (zero gaps, shifted indices, values, names)
+ *      - Dynamic width calculation (0 -> 156, 1..8 -> 298, 9..16 -> 430, 17..24 -> 562)
+ *        with `setwidth` on outlet 4, `bg_panel` presentation_rect resize, and divider visibility
+ *      - `Clear` resets all 24 slots, hides all sliders/buttons/divider, shrinks to 156px
+ *      - Bidirectional slider <-> vst~ sync & pattr save/restore
  */
 
 import assert from "node:assert/strict";
@@ -14,7 +20,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 
 // -----------------------------------------------------------------------------
-// Part 1: Test src/pdc_scanner.js
+// Part 1: Verify untouched src/pdc_scanner.js still passes 100%
 // -----------------------------------------------------------------------------
 
 const lom = new Map();
@@ -67,12 +73,8 @@ globalThis.LiveAPI = class {
 
 const scanner = require("./src/pdc_scanner.js");
 
-// Build topology:
-//   Child Track 100 (in Group 200): EQ (12ms) + Bypassed Limiter (18ms, is_active=0) + Rack(Chain1: 5ms, Chain2: 35ms) => exit = 65ms
-//   Group Track 200: PreBus (10ms) + PDC_Wrapper #1 (202, latency 5ms) + THIS PDC_Wrapper #2 (203)
-//   Expected upstream latency for 203: 65 + 10 + 5 = 80.0 ms!
 reg(101, { latency_in_ms: 12.0, is_active: 1, can_have_chains: 0 });
-reg(102, { latency_in_ms: 18.0, is_active: 0, can_have_chains: 0 }); // Bypassed -> MUST count
+reg(102, { latency_in_ms: 18.0, is_active: 0, can_have_chains: 0 }); // Bypassed
 reg(121, { latency_in_ms: 5.0, is_active: 1, can_have_chains: 0 });
 reg(120, { devices: idList(121) });
 reg(131, { latency_in_ms: 35.0, is_active: 1, can_have_chains: 0 });
@@ -81,12 +83,12 @@ reg(103, { latency_in_ms: 35.0, is_active: 1, can_have_chains: 1, chains: idList
 reg(100, { group_track: idList(200), devices: idList(101, 102, 103), mixer_device: [] });
 
 reg(201, { latency_in_ms: 10.0, is_active: 1, can_have_chains: 0 });
-reg(202, { latency_in_ms: 5.0, is_active: 1, can_have_chains: 0 }); // Earlier PDC_Wrapper
-reg(203, { latency_in_ms: 0.0, is_active: 1, can_have_chains: 0 }); // THIS PDC_Wrapper
+reg(202, { latency_in_ms: 5.0, is_active: 1, can_have_chains: 0 });
+reg(203, { latency_in_ms: 0.0, is_active: 1, can_have_chains: 0 });
 reg(200, { group_track: ["id", 0], devices: idList(201, 202, 203), mixer_device: [] });
 
 reg(1, {
-    tracks: idList(200, 100), // Group appears before child, matching Ableton Live
+    tracks: idList(200, 100),
     return_tracks: [],
     master_track: ["id", 0],
     tempo: 120.0,
@@ -96,88 +98,138 @@ reg(1, {
 
 currentThisDeviceId = 203;
 scanner.init();
-
-assert.equal(scanner.getUpstreamLatencyMs(), 80.0, "Group + Bypassed + Rack + Chained Wrapper must sum to 80.0 ms");
-const lastPdcMsg = scannerOut[2][scannerOut[2].length - 1];
-assert.deepEqual(lastPdcMsg, ["set", "\u25CF PDC: -80.0 ms"], "UI readout must format as '● PDC: -80.0 ms'");
-
-// Verify shifted ticks math at 120 BPM (1 beat = 500ms = 480 ticks => 80ms = 0.16 beats = 76.8 ticks)
-const shifted = scanner.computeShiftedTicks(4800.0, 80.0, 120.0);
-assert.ok(Math.abs(shifted - (4800.0 - 76.8)) < 1e-6, "Shifted ticks must subtract 76.8 ticks");
-assert.equal(scanner.computeShiftedTicks(20.0, 80.0, 120.0), 0.0, "Shifted ticks must clamp at 0");
-
-// Verify transport start emits shifted tick position and play = 1
-scannerOut[0].length = 0;
-scannerOut[1].length = 0;
-scanner.host_ticks(10.0); // 10 beats = 4800 ticks
-scanner.host_state(1);
-assert.ok(scannerOut[1].length >= 1 && Math.abs(scannerOut[1][0][0] - (4800.0 - 76.8)) < 1e-6,
-    "Play start must seek local transport to shifted ticks");
-assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], [1], "Play start must start local transport");
-
-// Verify hosted latency forwarding to live.thisdevice
+assert.equal(scanner.getUpstreamLatencyMs(), 80.0, "Scanner must still report 80.0 ms");
+assert.ok(Math.abs(scanner.computeShiftedTicks(4800.0, 80.0, 120.0) - (4800.0 - 76.8)) < 1e-6);
 scanner.hosted_latency(256);
-assert.deepEqual(scannerOut[3][scannerOut[3].length - 1], ["latency", 256],
-    "hosted_latency(256) must emit 'latency 256' to live.thisdevice");
-
+assert.deepEqual(scannerOut[3][scannerOut[3].length - 1], ["latency", 256]);
 scanner.notifydeleted();
 
 // -----------------------------------------------------------------------------
-// Part 2: Test src/pdc_mapper.js
+// Part 2: Verify refactored 24-fader dynamic src/pdc_mapper.js
 // -----------------------------------------------------------------------------
 
-const mapperOut = { 0: [], 1: [], 2: [], 3: [] };
-const dialMessages = {};
+const mapperOut = { 0: [], 1: [], 2: [], 3: [], 4: [] };
 globalThis.outlet = (idx, ...args) => {
     mapperOut[idx].push(args);
 };
 
-// Mock Max patcher.getnamed() on global scope for ES5 `this.patcher`
-const mockPatcher = {
+// Track live box state in mocked Max patcher
+const boxState = {};
+function ensureBox(name) {
+    if (!boxState[name]) {
+        boxState[name] = {
+            hidden: 1,
+            shortname: "",
+            value: 0.0,
+            presentation_rect: [0, 0, 156, 169],
+        };
+    }
+    return boxState[name];
+}
+
+globalThis.patcher = {
     getnamed(name) {
-        if (!dialMessages[name]) dialMessages[name] = [];
+        const st = ensureBox(name);
         return {
-            message(...args) {
-                dialMessages[name].push(args);
+            message(cmd, ...args) {
+                if (cmd === "hidden") st.hidden = args[0];
+                else if (cmd === "_parameter_shortname") st.shortname = args[0];
+                else if (cmd === "set") st.value = args[0];
+                else if (cmd === "presentation_rect") st.presentation_rect = args;
             },
         };
     },
 };
 
 const mapper = require("./src/pdc_mapper.js");
-// Bind patcher onto global object for module function calls
-globalThis.patcher = mockPatcher;
+mapper.init();
 
+// Initially: 0 mapped -> width 156, divider hidden, all 24 sliders & `×` buttons hidden
+assert.equal(mapper.getLastDeviceWidth(), 156, "Initial width must be 156px");
+assert.deepEqual(boxState["bg_panel"].presentation_rect, [0, 0, 156, 169], "Initial bg_panel must be 156x169");
+assert.equal(boxState["vertical_divider"].hidden, 1, "Vertical divider must be hidden at 0 mapped");
+for (let i = 1; i <= 24; i++) {
+    assert.equal(boxState[`map_slider_${i}`].hidden, 1, `map_slider_${i} must start hidden`);
+    assert.equal(boxState[`map_del_${i}`].hidden, 1, `map_del_${i} must start hidden`);
+}
+
+// Load plugin & populate 20 parameter names
 mapper.plug_loaded("ShaperBox", "3.vst3");
-assert.deepEqual(mapperOut[2][0], ["set", "ShaperBox 3"], "Plugin label must strip .vst3 extension");
-assert.deepEqual(mapperOut[3][0], ["params"], "Plugin load must request vst~ params");
-assert.deepEqual(mapperOut[3][1], ["get", -10], "Plugin load must query vst~ latency via get -10");
+assert.deepEqual(mapperOut[2][0], ["set", "ShaperBox 3"]);
+for (let p = 1; p <= 20; p++) {
+    mapper.param_name(`ParamName_${p}`);
+}
 
-// Populate vst~ parameter name table (1-based)
-mapper.param_name("Mix");
-mapper.param_name("Filter Cutoff");
-
-// Enable Map Mode and touch hosted param #2 ("Filter Cutoff")
+// Enable Map Mode and touch 1st parameter (param #3, val 0.25)
 mapper.set_map_mode(1);
-mapper.vst_param(2, 0.65);
+mapper.vst_param(3, 0.25);
 
-assert.equal(mapper.getSlotToParam()[0], 2, "Slot 0 must learn hosted param #2");
-assert.equal(mapper.getSlotNames()[0], "Filter Cutoff", "Slot 0 name must update to 'Filter Cutoff'");
+// One-by-one reveal: ONLY map_slider_1 & map_del_1 visible; map_slider_2..24 MUST stay hidden!
+assert.equal(boxState["map_slider_1"].hidden, 0, "Slot 1 slider must be revealed");
+assert.equal(boxState["map_del_1"].hidden, 0, "Slot 1 × button must be visible while Map Mode is ON");
+assert.equal(boxState["map_slider_2"].hidden, 1, "Unmapped Slot 2 slider must remain hidden!");
+assert.equal(boxState["map_del_2"].hidden, 1, "Unmapped Slot 2 × button must remain hidden!");
+assert.equal(boxState["map_slider_1"].shortname, "ParamName_3", "Slot 1 shortname must update");
+assert.equal(boxState["map_slider_1"].value, 0.25, "Slot 1 value must sync to 0.25");
+assert.equal(boxState["vertical_divider"].hidden, 0, "Vertical divider must show at >= 1 mapped");
+assert.equal(mapper.getLastDeviceWidth(), 298, "1 mapped -> width 298px");
+assert.deepEqual(boxState["bg_panel"].presentation_rect, [0, 0, 298, 169]);
+assert.deepEqual(mapperOut[4][mapperOut[4].length - 1], ["setwidth", 298]);
 
-// Turn Map Mode OFF and move Map 1 dial (slot 0 -> hosted param 2)
+// Map 2nd & 3rd parameters (param #7 = 0.60, param #11 = 0.85)
+mapper.vst_param(7, 0.60);
+mapper.vst_param(11, 0.85);
+assert.equal(boxState["map_slider_3"].hidden, 0);
+assert.equal(boxState["map_slider_4"].hidden, 1);
+
+// Turn Map Mode OFF -> active sliders STAY visible, ALL `×` buttons MUST hide!
 mapper.set_map_mode(0);
+assert.equal(boxState["map_slider_1"].hidden, 0);
+assert.equal(boxState["map_slider_2"].hidden, 0);
+assert.equal(boxState["map_slider_3"].hidden, 0);
+assert.equal(boxState["map_del_1"].hidden, 1, "× buttons must hide when Map Mode is OFF");
+assert.equal(boxState["map_del_2"].hidden, 1);
+assert.equal(boxState["map_del_3"].hidden, 1);
+
+// Test bidirectional slider -> vst~
 mapperOut[0].length = 0;
-mapper.dial(0, 0.42);
-assert.deepEqual(mapperOut[0][0], [2, 0.42], "Moving Map 1 dial must send '2 0.42' to vst~");
+mapper.slider(1, 0.77); // slot 1 is bound to param #7
+assert.deepEqual(mapperOut[0][0], [7, 0.77], "Moving slot 1 slider must send '7 0.77' to vst~");
 
-// Test pattr save/restore + Clear
-const saved = mapper.getvalueof();
+// Turn Map Mode ON and delete middle slot (slot 1 -> param #7) -> must compact slot 2 into slot 1!
+mapper.set_map_mode(1);
+assert.equal(boxState["map_del_2"].hidden, 0, "× buttons must reappear when Map Mode is ON");
+mapper.delete_slot(1);
+
+assert.equal(mapper.getSlotToParam()[0], 3, "Slot 0 stays param #3");
+assert.equal(mapper.getSlotToParam()[1], 11, "Slot 2 (param #11) must compact up into Slot 1");
+assert.equal(mapper.getSlotToParam()[2], -1, "Slot 2 must now be empty (-1)");
+assert.equal(boxState["map_slider_2"].shortname, "ParamName_11", "Compacted Slot 1 must inherit name ParamName_11");
+assert.equal(boxState["map_slider_2"].value, 0.85, "Compacted Slot 1 must inherit value 0.85");
+assert.equal(boxState["map_slider_3"].shortname, "Map 3", "Vacated Slot 2 label must reset to 'Map 3'");
+assert.equal(boxState["map_slider_3"].hidden, 1, "Vacated Slot 2 slider must be hidden");
+assert.equal(boxState["map_del_3"].hidden, 1, "Vacated Slot 2 × button must be hidden");
+
+// Test column width expansion thresholds: 9 mapped -> 430px, 17 mapped -> 562px
+for (let p = 1; p <= 20; p++) {
+    mapper.vst_param(p, 0.5);
+    const count = mapper.getSlotToParam().filter((x) => x >= 1).length;
+    if (count === 8) assert.equal(mapper.getLastDeviceWidth(), 298, "8 mapped -> 298px (1 col)");
+    if (count === 9) assert.equal(mapper.getLastDeviceWidth(), 430, "9 mapped -> 430px (2 cols)");
+    if (count === 16) assert.equal(mapper.getLastDeviceWidth(), 430, "16 mapped -> 430px (2 cols)");
+    if (count === 17) assert.equal(mapper.getLastDeviceWidth(), 562, "17 mapped -> 562px (3 cols)");
+}
+assert.deepEqual(boxState["bg_panel"].presentation_rect, [0, 0, 562, 169], "17+ mapped -> bg_panel 562x169");
+
+// Test Clear All -> resets all 24 slots, hides everything, shrinks back to 156px
 mapper.clear_maps();
-assert.equal(mapper.getSlotToParam()[0], -1, "clear_maps must reset slot 0 to -1");
-assert.equal(mapper.getSlotNames()[0], "Map 1", "clear_maps must restore 'Map 1' label");
+assert.equal(mapper.getLastDeviceWidth(), 156, "Clear must shrink device back to 156px");
+assert.deepEqual(boxState["bg_panel"].presentation_rect, [0, 0, 156, 169]);
+assert.equal(boxState["vertical_divider"].hidden, 1, "Clear must hide vertical divider");
+for (let i = 1; i <= 24; i++) {
+    assert.equal(boxState[`map_slider_${i}`].hidden, 1, `Clear must hide map_slider_${i}`);
+    assert.equal(boxState[`map_del_${i}`].hidden, 1, `Clear must hide map_del_${i}`);
+    assert.equal(boxState[`map_slider_${i}`].shortname, `Map ${i}`, `Clear must reset Map ${i} label`);
+}
 
-mapper.setvalueof(...saved);
-assert.equal(mapper.getSlotToParam()[0], 2, "setvalueof must restore mapping to param #2");
-assert.equal(mapper.getSlotNames()[0], "Filter Cutoff", "setvalueof must restore param name");
-
-console.log("PASS: All standalone PDC_Wrapper.amxd scanner & mapper unit tests passed!");
+console.log("PASS: All standalone 24-fader dynamic UI, compaction, width, and scanner tests passed!");

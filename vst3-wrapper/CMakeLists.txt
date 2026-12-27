@@ -70,6 +70,7 @@ target_link_libraries(PDC_Wrapper
 
 # Ensure Windows sockets library is linked explicitly for SO_REUSEADDR UDP socket
 if(WIN32)
+    target_compile_definitions(PDC_Wrapper PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(PDC_Wrapper PRIVATE ws2_32)
 endif()
 
@@ -112,6 +113,7 @@ if(PDC_WRAPPER_BUILD_TESTS)
     )
 
     if(WIN32)
+        target_compile_definitions(PDC_Wrapper_Tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
         target_link_libraries(PDC_Wrapper_Tests PRIVATE ws2_32)
     endif()
 

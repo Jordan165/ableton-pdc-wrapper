@@ -12,7 +12,7 @@
         "rect": [
             0,
             0,
-            360,
+            156,
             169
         ],
         "bglocked": 0,
@@ -38,8 +38,8 @@
         "boxanimatetime": 200,
         "enablehscroll": 1,
         "enablevscroll": 1,
-        "devicewidth": 360.0,
-        "description": "Standalone Max for Live PDC Wrapper with self-contained LOM latency scanning, shifted transport, and 8-slot parameter mapping.",
+        "devicewidth": 156.0,
+        "description": "Standalone Max for Live PDC Wrapper with self-contained LOM latency scanning, shifted transport, and 24 dynamic Configure-style horizontal faders.",
         "digest": "Standalone Ableton PDC Wrapper",
         "tags": "pdc latency wrapper vst3 au ableton",
         "style": "",
@@ -537,6 +537,7 @@
                     ],
                     "border": 0,
                     "fontsize": 9.5,
+                    "hidden": 1,
                     "id": "obj-ui-divider",
                     "maxclass": "panel",
                     "mode": 0,
@@ -562,46 +563,14 @@
             },
             {
                 "box": {
-                    "fontface": 1,
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": "obj-ui-mapped-header",
-                    "maxclass": "live.comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [
-                        210.0,
-                        420.0,
-                        186.0,
-                        14.0
-                    ],
-                    "presentation": 1,
-                    "presentation_rect": [
-                        166.0,
-                        6.0,
-                        186.0,
-                        14.0
-                    ],
-                    "text": "MAPPED PARAMETERS",
-                    "textcolor": [
-                        0.5333,
-                        0.5333,
-                        0.5333,
-                        1.0
-                    ],
-                    "textjustification": 0,
-                    "varname": "mapped_header_label"
-                }
-            },
-            {
-                "box": {
-                    "appearance": 0,
-                    "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": "obj-ui-dial-1",
-                    "maxclass": "live.dial",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-1",
+                    "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
+                    "orientation": 0,
                     "outlettype": [
                         "",
                         "float"
@@ -609,16 +578,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         210.0,
-                        450.0,
-                        44.0,
-                        48.0
+                        420.0,
+                        110.0,
+                        16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        166.0,
-                        24.0,
-                        44.0,
-                        48.0
+                        164.0,
+                        12.0,
+                        110.0,
+                        16.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -636,35 +605,139 @@
                     },
                     "showname": 1,
                     "shownumber": 1,
-                    "varname": "map_dial_1"
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_1"
                 }
             },
             {
                 "box": {
-                    "appearance": 0,
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": "obj-ui-dial-2",
-                    "maxclass": "live.dial",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-1",
+                    "maxclass": "live.text",
+                    "mode": 0,
                     "numinlets": 1,
                     "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        326.0,
+                        420.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        276.0,
+                        12.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 1",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 1",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_1"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-2",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        264.0,
-                        450.0,
-                        44.0,
-                        48.0
+                        210.0,
+                        444.0,
+                        110.0,
+                        16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        214.0,
-                        24.0,
-                        44.0,
-                        48.0
+                        164.0,
+                        31.0,
+                        110.0,
+                        16.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -682,35 +755,139 @@
                     },
                     "showname": 1,
                     "shownumber": 1,
-                    "varname": "map_dial_2"
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_2"
                 }
             },
             {
                 "box": {
-                    "appearance": 0,
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": "obj-ui-dial-3",
-                    "maxclass": "live.dial",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-2",
+                    "maxclass": "live.text",
+                    "mode": 0,
                     "numinlets": 1,
                     "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        326.0,
+                        444.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        276.0,
+                        31.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 2",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 2",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_2"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-3",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        318.0,
-                        450.0,
-                        44.0,
-                        48.0
+                        210.0,
+                        468.0,
+                        110.0,
+                        16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        262.0,
-                        24.0,
-                        44.0,
-                        48.0
+                        164.0,
+                        50.0,
+                        110.0,
+                        16.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -728,35 +905,139 @@
                     },
                     "showname": 1,
                     "shownumber": 1,
-                    "varname": "map_dial_3"
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_3"
                 }
             },
             {
                 "box": {
-                    "appearance": 0,
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": "obj-ui-dial-4",
-                    "maxclass": "live.dial",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-3",
+                    "maxclass": "live.text",
+                    "mode": 0,
                     "numinlets": 1,
                     "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        326.0,
+                        468.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        276.0,
+                        50.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 3",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 3",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_3"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-4",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        372.0,
-                        450.0,
-                        44.0,
-                        48.0
+                        210.0,
+                        492.0,
+                        110.0,
+                        16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        310.0,
-                        24.0,
-                        44.0,
-                        48.0
+                        164.0,
+                        69.0,
+                        110.0,
+                        16.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -774,35 +1055,139 @@
                     },
                     "showname": 1,
                     "shownumber": 1,
-                    "varname": "map_dial_4"
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_4"
                 }
             },
             {
                 "box": {
-                    "appearance": 0,
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": "obj-ui-dial-5",
-                    "maxclass": "live.dial",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-4",
+                    "maxclass": "live.text",
+                    "mode": 0,
                     "numinlets": 1,
                     "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        326.0,
+                        492.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        276.0,
+                        69.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 4",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 4",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_4"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-5",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        426.0,
-                        450.0,
-                        44.0,
-                        48.0
+                        210.0,
+                        516.0,
+                        110.0,
+                        16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        166.0,
+                        164.0,
                         88.0,
-                        44.0,
-                        48.0
+                        110.0,
+                        16.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -820,35 +1205,139 @@
                     },
                     "showname": 1,
                     "shownumber": 1,
-                    "varname": "map_dial_5"
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_5"
                 }
             },
             {
                 "box": {
-                    "appearance": 0,
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": "obj-ui-dial-6",
-                    "maxclass": "live.dial",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-5",
+                    "maxclass": "live.text",
+                    "mode": 0,
                     "numinlets": 1,
                     "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        326.0,
+                        516.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        276.0,
+                        88.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 5",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 5",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_5"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-6",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        480.0,
-                        450.0,
-                        44.0,
-                        48.0
+                        210.0,
+                        540.0,
+                        110.0,
+                        16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        214.0,
-                        88.0,
-                        44.0,
-                        48.0
+                        164.0,
+                        107.0,
+                        110.0,
+                        16.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -866,35 +1355,139 @@
                     },
                     "showname": 1,
                     "shownumber": 1,
-                    "varname": "map_dial_6"
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_6"
                 }
             },
             {
                 "box": {
-                    "appearance": 0,
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": "obj-ui-dial-7",
-                    "maxclass": "live.dial",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-6",
+                    "maxclass": "live.text",
+                    "mode": 0,
                     "numinlets": 1,
                     "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        326.0,
+                        540.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        276.0,
+                        107.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 6",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 6",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_6"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-7",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        534.0,
-                        450.0,
-                        44.0,
-                        48.0
+                        210.0,
+                        564.0,
+                        110.0,
+                        16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        262.0,
-                        88.0,
-                        44.0,
-                        48.0
+                        164.0,
+                        126.0,
+                        110.0,
+                        16.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -912,35 +1505,139 @@
                     },
                     "showname": 1,
                     "shownumber": 1,
-                    "varname": "map_dial_7"
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_7"
                 }
             },
             {
                 "box": {
-                    "appearance": 0,
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": "obj-ui-dial-8",
-                    "maxclass": "live.dial",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-7",
+                    "maxclass": "live.text",
+                    "mode": 0,
                     "numinlets": 1,
                     "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        326.0,
+                        564.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        276.0,
+                        126.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 7",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 7",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_7"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-8",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
+                        210.0,
                         588.0,
-                        450.0,
-                        44.0,
-                        48.0
+                        110.0,
+                        16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        310.0,
-                        88.0,
-                        44.0,
-                        48.0
+                        164.0,
+                        145.0,
+                        110.0,
+                        16.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -958,7 +1655,2510 @@
                     },
                     "showname": 1,
                     "shownumber": 1,
-                    "varname": "map_dial_8"
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_8"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-8",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        326.0,
+                        588.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        276.0,
+                        145.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 8",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 8",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_8"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-9",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        450.0,
+                        420.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        296.0,
+                        12.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 9",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 9",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_9"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-9",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        566.0,
+                        420.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        408.0,
+                        12.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 9",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 9",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_9"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-10",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        450.0,
+                        444.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        296.0,
+                        31.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 10",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 10",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_10"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-10",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        566.0,
+                        444.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        408.0,
+                        31.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 10",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 10",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_10"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-11",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        450.0,
+                        468.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        296.0,
+                        50.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 11",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 11",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_11"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-11",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        566.0,
+                        468.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        408.0,
+                        50.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 11",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 11",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_11"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-12",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        450.0,
+                        492.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        296.0,
+                        69.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 12",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 12",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_12"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-12",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        566.0,
+                        492.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        408.0,
+                        69.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 12",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 12",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_12"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-13",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        450.0,
+                        516.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        296.0,
+                        88.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 13",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 13",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_13"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-13",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        566.0,
+                        516.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        408.0,
+                        88.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 13",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 13",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_13"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-14",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        450.0,
+                        540.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        296.0,
+                        107.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 14",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 14",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_14"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-14",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        566.0,
+                        540.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        408.0,
+                        107.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 14",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 14",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_14"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-15",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        450.0,
+                        564.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        296.0,
+                        126.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 15",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 15",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_15"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-15",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        566.0,
+                        564.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        408.0,
+                        126.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 15",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 15",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_15"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-16",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        450.0,
+                        588.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        296.0,
+                        145.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 16",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 16",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_16"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-16",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        566.0,
+                        588.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        408.0,
+                        145.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 16",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 16",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_16"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-17",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        690.0,
+                        420.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        428.0,
+                        12.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 17",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 17",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_17"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-17",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        806.0,
+                        420.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        540.0,
+                        12.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 17",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 17",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_17"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-18",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        690.0,
+                        444.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        428.0,
+                        31.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 18",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 18",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_18"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-18",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        806.0,
+                        444.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        540.0,
+                        31.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 18",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 18",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_18"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-19",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        690.0,
+                        468.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        428.0,
+                        50.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 19",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 19",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_19"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-19",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        806.0,
+                        468.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        540.0,
+                        50.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 19",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 19",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_19"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-20",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        690.0,
+                        492.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        428.0,
+                        69.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 20",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 20",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_20"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-20",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        806.0,
+                        492.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        540.0,
+                        69.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 20",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 20",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_20"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-21",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        690.0,
+                        516.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        428.0,
+                        88.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 21",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 21",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_21"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-21",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        806.0,
+                        516.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        540.0,
+                        88.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 21",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 21",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_21"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-22",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        690.0,
+                        540.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        428.0,
+                        107.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 22",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 22",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_22"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-22",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        806.0,
+                        540.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        540.0,
+                        107.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 22",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 22",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_22"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-23",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        690.0,
+                        564.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        428.0,
+                        126.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 23",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 23",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_23"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-23",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        806.0,
+                        564.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        540.0,
+                        126.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 23",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 23",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_23"
+                }
+            },
+            {
+                "box": {
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-slider-24",
+                    "maxclass": "live.slider",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "orientation": 0,
+                    "outlettype": [
+                        "",
+                        "float"
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        690.0,
+                        588.0,
+                        110.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        428.0,
+                        145.0,
+                        110.0,
+                        16.0
+                    ],
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_initial": [
+                                0.0
+                            ],
+                            "parameter_initial_enable": 1,
+                            "parameter_longname": "Map 24",
+                            "parameter_mmax": 1.0,
+                            "parameter_mmin": 0.0,
+                            "parameter_shortname": "Map 24",
+                            "parameter_type": 0,
+                            "parameter_unitstyle": 1
+                        }
+                    },
+                    "showname": 1,
+                    "shownumber": 1,
+                    "slidercolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "textcolor": [
+                        0.898,
+                        0.9059,
+                        0.9216,
+                        1.0
+                    ],
+                    "trioncolor": [
+                        0.9608,
+                        0.6196,
+                        0.0431,
+                        1.0
+                    ],
+                    "varname": "map_slider_24"
+                }
+            },
+            {
+                "box": {
+                    "activebgcolor": [
+                        0.1647,
+                        0.1725,
+                        0.2,
+                        1.0
+                    ],
+                    "activebgoncolor": [
+                        0.9373,
+                        0.2667,
+                        0.2667,
+                        1.0
+                    ],
+                    "activetextcolor": [
+                        0.8196,
+                        0.8353,
+                        0.8588,
+                        1.0
+                    ],
+                    "activetextoncolor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "appearance": 1,
+                    "bgcolor": [
+                        0.149,
+                        0.1569,
+                        0.1804,
+                        1.0
+                    ],
+                    "bordercolor": [
+                        0.2275,
+                        0.2392,
+                        0.2784,
+                        1.0
+                    ],
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": "obj-ui-del-24",
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "parameter_enable": 1,
+                    "patching_rect": [
+                        806.0,
+                        588.0,
+                        14.0,
+                        16.0
+                    ],
+                    "presentation": 1,
+                    "presentation_rect": [
+                        540.0,
+                        145.0,
+                        14.0,
+                        16.0
+                    ],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": [
+                                "val1",
+                                "val2"
+                            ],
+                            "parameter_invisible": 2,
+                            "parameter_longname": "Delete Map 24",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": "Del 24",
+                            "parameter_type": 2
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": "map_del_24"
                 }
             },
             {
@@ -987,14 +4187,14 @@
                     "patching_rect": [
                         15.0,
                         410.0,
-                        360.0,
+                        156.0,
                         169.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         0.0,
                         0.0,
-                        360.0,
+                        156.0,
                         169.0
                     ],
                     "proportion": 0.5,
@@ -1130,6 +4330,26 @@
                     "presentation": 0,
                     "text": "deferlow",
                     "varname": "defer_latency"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-defer-width",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        620.0,
+                        310.0,
+                        60.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "deferlow",
+                    "varname": "defer_width"
                 }
             },
             {
@@ -1280,8 +4500,9 @@
                     "id": "obj-js-mapper",
                     "maxclass": "newobj",
                     "numinlets": 1,
-                    "numoutlets": 4,
+                    "numoutlets": 5,
                     "outlettype": [
+                        "",
                         "",
                         "",
                         "",
@@ -1528,7 +4749,7 @@
             },
             {
                 "box": {
-                    "id": "obj-prep-dial-1",
+                    "id": "obj-prep-slider-1",
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 1,
@@ -1537,18 +4758,38 @@
                     ],
                     "patching_rect": [
                         210.0,
-                        360.0,
-                        86.0,
+                        640.0,
+                        100.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "prepend dial 0",
-                    "varname": "prep_dial_1"
+                    "text": "prepend slider 0",
+                    "varname": "prep_slider_1"
                 }
             },
             {
                 "box": {
-                    "id": "obj-prep-dial-2",
+                    "id": "obj-msg-del-1",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        320.0,
+                        640.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 0",
+                    "varname": "msg_del_1"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-2",
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 1,
@@ -1556,19 +4797,39 @@
                         ""
                     ],
                     "patching_rect": [
-                        302.0,
-                        360.0,
-                        86.0,
+                        210.0,
+                        664.0,
+                        100.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "prepend dial 1",
-                    "varname": "prep_dial_2"
+                    "text": "prepend slider 1",
+                    "varname": "prep_slider_2"
                 }
             },
             {
                 "box": {
-                    "id": "obj-prep-dial-3",
+                    "id": "obj-msg-del-2",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        320.0,
+                        664.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 1",
+                    "varname": "msg_del_2"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-3",
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 1,
@@ -1576,19 +4837,39 @@
                         ""
                     ],
                     "patching_rect": [
-                        394.0,
-                        360.0,
-                        86.0,
+                        210.0,
+                        688.0,
+                        100.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "prepend dial 2",
-                    "varname": "prep_dial_3"
+                    "text": "prepend slider 2",
+                    "varname": "prep_slider_3"
                 }
             },
             {
                 "box": {
-                    "id": "obj-prep-dial-4",
+                    "id": "obj-msg-del-3",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        320.0,
+                        688.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 2",
+                    "varname": "msg_del_3"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-4",
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 1,
@@ -1596,19 +4877,39 @@
                         ""
                     ],
                     "patching_rect": [
-                        486.0,
-                        360.0,
-                        86.0,
+                        210.0,
+                        712.0,
+                        100.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "prepend dial 3",
-                    "varname": "prep_dial_4"
+                    "text": "prepend slider 3",
+                    "varname": "prep_slider_4"
                 }
             },
             {
                 "box": {
-                    "id": "obj-prep-dial-5",
+                    "id": "obj-msg-del-4",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        320.0,
+                        712.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 3",
+                    "varname": "msg_del_4"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-5",
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 1,
@@ -1616,19 +4917,39 @@
                         ""
                     ],
                     "patching_rect": [
-                        578.0,
-                        360.0,
-                        86.0,
+                        210.0,
+                        736.0,
+                        100.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "prepend dial 4",
-                    "varname": "prep_dial_5"
+                    "text": "prepend slider 4",
+                    "varname": "prep_slider_5"
                 }
             },
             {
                 "box": {
-                    "id": "obj-prep-dial-6",
+                    "id": "obj-msg-del-5",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        320.0,
+                        736.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 4",
+                    "varname": "msg_del_5"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-6",
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 1,
@@ -1636,19 +4957,39 @@
                         ""
                     ],
                     "patching_rect": [
-                        670.0,
-                        360.0,
-                        86.0,
+                        210.0,
+                        760.0,
+                        100.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "prepend dial 5",
-                    "varname": "prep_dial_6"
+                    "text": "prepend slider 5",
+                    "varname": "prep_slider_6"
                 }
             },
             {
                 "box": {
-                    "id": "obj-prep-dial-7",
+                    "id": "obj-msg-del-6",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        320.0,
+                        760.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 5",
+                    "varname": "msg_del_6"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-7",
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 1,
@@ -1656,19 +4997,39 @@
                         ""
                     ],
                     "patching_rect": [
-                        762.0,
-                        360.0,
-                        86.0,
+                        210.0,
+                        784.0,
+                        100.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "prepend dial 6",
-                    "varname": "prep_dial_7"
+                    "text": "prepend slider 6",
+                    "varname": "prep_slider_7"
                 }
             },
             {
                 "box": {
-                    "id": "obj-prep-dial-8",
+                    "id": "obj-msg-del-7",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        320.0,
+                        784.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 6",
+                    "varname": "msg_del_7"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-8",
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 1,
@@ -1676,14 +5037,674 @@
                         ""
                     ],
                     "patching_rect": [
-                        854.0,
-                        360.0,
-                        86.0,
+                        210.0,
+                        808.0,
+                        100.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "prepend dial 7",
-                    "varname": "prep_dial_8"
+                    "text": "prepend slider 7",
+                    "varname": "prep_slider_8"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-8",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        320.0,
+                        808.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 7",
+                    "varname": "msg_del_8"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-9",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        450.0,
+                        640.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 8",
+                    "varname": "prep_slider_9"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-9",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        560.0,
+                        640.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 8",
+                    "varname": "msg_del_9"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-10",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        450.0,
+                        664.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 9",
+                    "varname": "prep_slider_10"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-10",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        560.0,
+                        664.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 9",
+                    "varname": "msg_del_10"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-11",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        450.0,
+                        688.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 10",
+                    "varname": "prep_slider_11"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-11",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        560.0,
+                        688.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 10",
+                    "varname": "msg_del_11"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-12",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        450.0,
+                        712.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 11",
+                    "varname": "prep_slider_12"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-12",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        560.0,
+                        712.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 11",
+                    "varname": "msg_del_12"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-13",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        450.0,
+                        736.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 12",
+                    "varname": "prep_slider_13"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-13",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        560.0,
+                        736.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 12",
+                    "varname": "msg_del_13"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-14",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        450.0,
+                        760.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 13",
+                    "varname": "prep_slider_14"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-14",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        560.0,
+                        760.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 13",
+                    "varname": "msg_del_14"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-15",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        450.0,
+                        784.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 14",
+                    "varname": "prep_slider_15"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-15",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        560.0,
+                        784.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 14",
+                    "varname": "msg_del_15"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-16",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        450.0,
+                        808.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 15",
+                    "varname": "prep_slider_16"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-16",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        560.0,
+                        808.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 15",
+                    "varname": "msg_del_16"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-17",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        690.0,
+                        640.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 16",
+                    "varname": "prep_slider_17"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-17",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        800.0,
+                        640.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 16",
+                    "varname": "msg_del_17"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-18",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        690.0,
+                        664.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 17",
+                    "varname": "prep_slider_18"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-18",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        800.0,
+                        664.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 17",
+                    "varname": "msg_del_18"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-19",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        690.0,
+                        688.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 18",
+                    "varname": "prep_slider_19"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-19",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        800.0,
+                        688.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 18",
+                    "varname": "msg_del_19"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-20",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        690.0,
+                        712.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 19",
+                    "varname": "prep_slider_20"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-20",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        800.0,
+                        712.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 19",
+                    "varname": "msg_del_20"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-21",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        690.0,
+                        736.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 20",
+                    "varname": "prep_slider_21"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-21",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        800.0,
+                        736.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 20",
+                    "varname": "msg_del_21"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-22",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        690.0,
+                        760.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 21",
+                    "varname": "prep_slider_22"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-22",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        800.0,
+                        760.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 21",
+                    "varname": "msg_del_22"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-23",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        690.0,
+                        784.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 22",
+                    "varname": "prep_slider_23"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-23",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        800.0,
+                        784.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 22",
+                    "varname": "msg_del_23"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-prep-slider-24",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        690.0,
+                        808.0,
+                        100.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend slider 23",
+                    "varname": "prep_slider_24"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-msg-del-24",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        800.0,
+                        808.0,
+                        88.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "delete_slot 23",
+                    "varname": "msg_del_24"
                 }
             }
         ],
@@ -2171,11 +6192,11 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-ui-dial-1",
-                        0
+                        "obj-js-mapper",
+                        4
                     ],
                     "destination": [
-                        "obj-prep-dial-1",
+                        "obj-defer-width",
                         0
                     ]
                 }
@@ -2183,7 +6204,31 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-prep-dial-1",
+                        "obj-defer-width",
+                        0
+                    ],
+                    "destination": [
+                        "obj-thisdevice",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-1",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-1",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-1",
                         0
                     ],
                     "destination": [
@@ -2195,11 +6240,11 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-ui-dial-2",
+                        "obj-ui-del-1",
                         0
                     ],
                     "destination": [
-                        "obj-prep-dial-2",
+                        "obj-msg-del-1",
                         0
                     ]
                 }
@@ -2207,31 +6252,7 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-prep-dial-2",
-                        0
-                    ],
-                    "destination": [
-                        "obj-js-mapper",
-                        0
-                    ]
-                }
-            },
-            {
-                "patchline": {
-                    "source": [
-                        "obj-ui-dial-3",
-                        0
-                    ],
-                    "destination": [
-                        "obj-prep-dial-3",
-                        0
-                    ]
-                }
-            },
-            {
-                "patchline": {
-                    "source": [
-                        "obj-prep-dial-3",
+                        "obj-msg-del-1",
                         0
                     ],
                     "destination": [
@@ -2243,11 +6264,11 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-ui-dial-4",
+                        "obj-ui-slider-2",
                         0
                     ],
                     "destination": [
-                        "obj-prep-dial-4",
+                        "obj-prep-slider-2",
                         0
                     ]
                 }
@@ -2255,31 +6276,7 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-prep-dial-4",
-                        0
-                    ],
-                    "destination": [
-                        "obj-js-mapper",
-                        0
-                    ]
-                }
-            },
-            {
-                "patchline": {
-                    "source": [
-                        "obj-ui-dial-5",
-                        0
-                    ],
-                    "destination": [
-                        "obj-prep-dial-5",
-                        0
-                    ]
-                }
-            },
-            {
-                "patchline": {
-                    "source": [
-                        "obj-prep-dial-5",
+                        "obj-prep-slider-2",
                         0
                     ],
                     "destination": [
@@ -2291,11 +6288,11 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-ui-dial-6",
+                        "obj-ui-del-2",
                         0
                     ],
                     "destination": [
-                        "obj-prep-dial-6",
+                        "obj-msg-del-2",
                         0
                     ]
                 }
@@ -2303,31 +6300,7 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-prep-dial-6",
-                        0
-                    ],
-                    "destination": [
-                        "obj-js-mapper",
-                        0
-                    ]
-                }
-            },
-            {
-                "patchline": {
-                    "source": [
-                        "obj-ui-dial-7",
-                        0
-                    ],
-                    "destination": [
-                        "obj-prep-dial-7",
-                        0
-                    ]
-                }
-            },
-            {
-                "patchline": {
-                    "source": [
-                        "obj-prep-dial-7",
+                        "obj-msg-del-2",
                         0
                     ],
                     "destination": [
@@ -2339,11 +6312,11 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-ui-dial-8",
+                        "obj-ui-slider-3",
                         0
                     ],
                     "destination": [
-                        "obj-prep-dial-8",
+                        "obj-prep-slider-3",
                         0
                     ]
                 }
@@ -2351,7 +6324,1039 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-prep-dial-8",
+                        "obj-prep-slider-3",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-3",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-3",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-3",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-4",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-4",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-4",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-4",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-4",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-4",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-5",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-5",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-5",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-5",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-5",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-5",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-6",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-6",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-6",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-6",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-6",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-6",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-7",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-7",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-7",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-7",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-7",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-7",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-8",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-8",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-8",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-8",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-8",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-8",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-9",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-9",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-9",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-9",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-9",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-9",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-10",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-10",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-10",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-10",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-10",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-10",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-11",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-11",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-11",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-11",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-11",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-11",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-12",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-12",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-12",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-12",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-12",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-12",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-13",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-13",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-13",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-13",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-13",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-13",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-14",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-14",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-14",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-14",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-14",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-14",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-15",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-15",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-15",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-15",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-15",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-15",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-16",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-16",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-16",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-16",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-16",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-16",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-17",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-17",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-17",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-17",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-17",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-17",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-18",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-18",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-18",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-18",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-18",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-18",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-19",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-19",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-19",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-19",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-19",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-19",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-20",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-20",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-20",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-20",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-20",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-20",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-21",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-21",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-21",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-21",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-21",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-21",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-22",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-22",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-22",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-22",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-22",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-22",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-23",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-23",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-23",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-23",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-23",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-23",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-slider-24",
+                        0
+                    ],
+                    "destination": [
+                        "obj-prep-slider-24",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-slider-24",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-mapper",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-ui-del-24",
+                        0
+                    ],
+                    "destination": [
+                        "obj-msg-del-24",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-msg-del-24",
                         0
                     ],
                     "destination": [
@@ -2382,44 +7387,244 @@
                 "Clear",
                 0
             ],
-            "obj-ui-dial-1": [
+            "obj-ui-slider-1": [
                 "Map 1",
                 "Map 1",
                 0
             ],
-            "obj-ui-dial-2": [
+            "obj-ui-del-1": [
+                "Delete Map 1",
+                "Del 1",
+                0
+            ],
+            "obj-ui-slider-2": [
                 "Map 2",
                 "Map 2",
                 0
             ],
-            "obj-ui-dial-3": [
+            "obj-ui-del-2": [
+                "Delete Map 2",
+                "Del 2",
+                0
+            ],
+            "obj-ui-slider-3": [
                 "Map 3",
                 "Map 3",
                 0
             ],
-            "obj-ui-dial-4": [
+            "obj-ui-del-3": [
+                "Delete Map 3",
+                "Del 3",
+                0
+            ],
+            "obj-ui-slider-4": [
                 "Map 4",
                 "Map 4",
                 0
             ],
-            "obj-ui-dial-5": [
+            "obj-ui-del-4": [
+                "Delete Map 4",
+                "Del 4",
+                0
+            ],
+            "obj-ui-slider-5": [
                 "Map 5",
                 "Map 5",
                 0
             ],
-            "obj-ui-dial-6": [
+            "obj-ui-del-5": [
+                "Delete Map 5",
+                "Del 5",
+                0
+            ],
+            "obj-ui-slider-6": [
                 "Map 6",
                 "Map 6",
                 0
             ],
-            "obj-ui-dial-7": [
+            "obj-ui-del-6": [
+                "Delete Map 6",
+                "Del 6",
+                0
+            ],
+            "obj-ui-slider-7": [
                 "Map 7",
                 "Map 7",
                 0
             ],
-            "obj-ui-dial-8": [
+            "obj-ui-del-7": [
+                "Delete Map 7",
+                "Del 7",
+                0
+            ],
+            "obj-ui-slider-8": [
                 "Map 8",
                 "Map 8",
+                0
+            ],
+            "obj-ui-del-8": [
+                "Delete Map 8",
+                "Del 8",
+                0
+            ],
+            "obj-ui-slider-9": [
+                "Map 9",
+                "Map 9",
+                0
+            ],
+            "obj-ui-del-9": [
+                "Delete Map 9",
+                "Del 9",
+                0
+            ],
+            "obj-ui-slider-10": [
+                "Map 10",
+                "Map 10",
+                0
+            ],
+            "obj-ui-del-10": [
+                "Delete Map 10",
+                "Del 10",
+                0
+            ],
+            "obj-ui-slider-11": [
+                "Map 11",
+                "Map 11",
+                0
+            ],
+            "obj-ui-del-11": [
+                "Delete Map 11",
+                "Del 11",
+                0
+            ],
+            "obj-ui-slider-12": [
+                "Map 12",
+                "Map 12",
+                0
+            ],
+            "obj-ui-del-12": [
+                "Delete Map 12",
+                "Del 12",
+                0
+            ],
+            "obj-ui-slider-13": [
+                "Map 13",
+                "Map 13",
+                0
+            ],
+            "obj-ui-del-13": [
+                "Delete Map 13",
+                "Del 13",
+                0
+            ],
+            "obj-ui-slider-14": [
+                "Map 14",
+                "Map 14",
+                0
+            ],
+            "obj-ui-del-14": [
+                "Delete Map 14",
+                "Del 14",
+                0
+            ],
+            "obj-ui-slider-15": [
+                "Map 15",
+                "Map 15",
+                0
+            ],
+            "obj-ui-del-15": [
+                "Delete Map 15",
+                "Del 15",
+                0
+            ],
+            "obj-ui-slider-16": [
+                "Map 16",
+                "Map 16",
+                0
+            ],
+            "obj-ui-del-16": [
+                "Delete Map 16",
+                "Del 16",
+                0
+            ],
+            "obj-ui-slider-17": [
+                "Map 17",
+                "Map 17",
+                0
+            ],
+            "obj-ui-del-17": [
+                "Delete Map 17",
+                "Del 17",
+                0
+            ],
+            "obj-ui-slider-18": [
+                "Map 18",
+                "Map 18",
+                0
+            ],
+            "obj-ui-del-18": [
+                "Delete Map 18",
+                "Del 18",
+                0
+            ],
+            "obj-ui-slider-19": [
+                "Map 19",
+                "Map 19",
+                0
+            ],
+            "obj-ui-del-19": [
+                "Delete Map 19",
+                "Del 19",
+                0
+            ],
+            "obj-ui-slider-20": [
+                "Map 20",
+                "Map 20",
+                0
+            ],
+            "obj-ui-del-20": [
+                "Delete Map 20",
+                "Del 20",
+                0
+            ],
+            "obj-ui-slider-21": [
+                "Map 21",
+                "Map 21",
+                0
+            ],
+            "obj-ui-del-21": [
+                "Delete Map 21",
+                "Del 21",
+                0
+            ],
+            "obj-ui-slider-22": [
+                "Map 22",
+                "Map 22",
+                0
+            ],
+            "obj-ui-del-22": [
+                "Delete Map 22",
+                "Del 22",
+                0
+            ],
+            "obj-ui-slider-23": [
+                "Map 23",
+                "Map 23",
+                0
+            ],
+            "obj-ui-del-23": [
+                "Delete Map 23",
+                "Del 23",
+                0
+            ],
+            "obj-ui-slider-24": [
+                "Map 24",
+                "Map 24",
+                0
+            ],
+            "obj-ui-del-24": [
+                "Delete Map 24",
+                "Del 24",
                 0
             ]
         },

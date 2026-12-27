@@ -3,8 +3,9 @@
 generate_patch.py
 
 Programmatically generates m4l-standalone-wrapper/PDC_Wrapper.maxpat using the
-strict 360 x 169 px Ableton Live Device View pixel grid, completely decoupling
-Max patcher layout from JS logic (src/pdc_scanner.js, src/pdc_mapper.js).
+dynamic Ableton Configure-style horizontal fader grid (156px initial width,
+expanding to 298 / 430 / 562 px as 1..24 horizontal live.sliders are mapped),
+strictly keeping all LOM scanning, vst~ hosting, and shifted transport logic intact.
 """
 
 from __future__ import annotations
@@ -13,21 +14,20 @@ import json
 from pathlib import Path
 from typing import Any
 
-DEVICE_WIDTH = 360.0
+INITIAL_DEVICE_WIDTH = 156.0
+MAX_DEVICE_WIDTH = 562.0
 DEVICE_HEIGHT = 169.0
 
-DIAL_RECTS: list[list[float]] = [
-    # Row 1 (y = 24)
-    [166.0, 24.0, 44.0, 48.0],
-    [214.0, 24.0, 44.0, 48.0],
-    [262.0, 24.0, 44.0, 48.0],
-    [310.0, 24.0, 44.0, 48.0],
-    # Row 2 (y = 88)
-    [166.0, 88.0, 44.0, 48.0],
-    [214.0, 88.0, 44.0, 48.0],
-    [262.0, 88.0, 44.0, 48.0],
-    [310.0, 88.0, 44.0, 48.0],
-]
+NUM_SLOTS = 24
+ROWS_PER_COL = 8
+ROW_Y_POSITIONS: list[float] = [12.0, 31.0, 50.0, 69.0, 88.0, 107.0, 126.0, 145.0]
+COL_SLIDER_X: list[float] = [164.0, 296.0, 428.0]
+COL_DEL_X: list[float] = [276.0, 408.0, 540.0]
+
+SLIDER_W = 110.0
+SLIDER_H = 16.0
+DEL_W = 14.0
+DEL_H = 16.0
 
 
 def _rgba(hex_color: str, alpha: float = 1.0) -> list[float]:
@@ -103,7 +103,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
     parameters_map: dict[str, list[Any]] = {}
 
     # =========================================================================
-    # 1. Presentation UI Objects (Strict 360 x 169 px Grid, fontsize: 9.5)
+    # 1. Left Column UI Controls (x = 8 to 148 — Unchanged)
     # =========================================================================
 
     # Plugin Name Label: [8, 8, 140, 18]
@@ -368,7 +368,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
         }
     )
 
-    # Vertical Divider Line (panel, #333333): [156, 8, 1, 153]
+    # Vertical Divider Line (panel, #333333, starts hidden): [156, 8, 1, 153]
     boxes.append(
         {
             "box": {
@@ -376,6 +376,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "bgcolor": _rgba("#333333"),
                 "border": 0,
                 "fontsize": 9.5,
+                "hidden": 1,
                 "id": "obj-ui-divider",
                 "maxclass": "panel",
                 "mode": 0,
@@ -391,48 +392,40 @@ def build_standalone_maxpat() -> dict[str, Any]:
         }
     )
 
-    # Right Section Header Label ("MAPPED PARAMETERS"): [166, 6, 186, 14]
-    boxes.append(
-        {
-            "box": {
-                "fontface": 1,
-                "fontname": "Ableton Sans Medium",
-                "fontsize": 9.5,
-                "id": "obj-ui-mapped-header",
-                "maxclass": "live.comment",
-                "numinlets": 1,
-                "numoutlets": 0,
-                "patching_rect": [210.0, 420.0, 186.0, 14.0],
-                "presentation": 1,
-                "presentation_rect": [166.0, 6.0, 186.0, 14.0],
-                "text": "MAPPED PARAMETERS",
-                "textcolor": _rgba("#888888"),
-                "textjustification": 0,
-                "varname": "mapped_header_label",
-            }
-        }
-    )
+    # =========================================================================
+    # 2. 24 Horizontal live.slider Faders + 24 Matching `×` Delete Buttons
+    #    (3 columns x 8 rows; all start hidden: 1)
+    # =========================================================================
 
-    # 8x live.dial (Map 1 .. Map 8), 44 x 48 px each
-    for idx, rect in enumerate(DIAL_RECTS):
+    for idx in range(NUM_SLOTS):
         slot_num = idx + 1
-        dial_id = f"obj-ui-dial-{slot_num}"
+        col = idx // ROWS_PER_COL
+        row = idx % ROWS_PER_COL
+        y = ROW_Y_POSITIONS[row]
+        slider_x = COL_SLIDER_X[col]
+        del_x = COL_DEL_X[col]
+
+        slider_id = f"obj-ui-slider-{slot_num}"
+        del_id = f"obj-ui-del-{slot_num}"
         label = f"Map {slot_num}"
+
+        # Horizontal live.slider (110 x 16 px, accent #F59E0B, hidden: 1)
         boxes.append(
             {
                 "box": {
-                    "appearance": 0,
                     "fontname": "Ableton Sans Medium",
-                    "fontsize": 9.5,
-                    "id": dial_id,
-                    "maxclass": "live.dial",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": slider_id,
+                    "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
+                    "orientation": 0,
                     "outlettype": ["", "float"],
                     "parameter_enable": 1,
-                    "patching_rect": [210.0 + idx * 54.0, 450.0, 44.0, 48.0],
+                    "patching_rect": [210.0 + col * 240.0, 420.0 + row * 24.0, SLIDER_W, SLIDER_H],
                     "presentation": 1,
-                    "presentation_rect": rect,
+                    "presentation_rect": [slider_x, y, SLIDER_W, SLIDER_H],
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_initial": [0.0],
@@ -447,13 +440,60 @@ def build_standalone_maxpat() -> dict[str, Any]:
                     },
                     "showname": 1,
                     "shownumber": 1,
-                    "varname": f"map_dial_{slot_num}",
+                    "slidercolor": _rgba("#F59E0B"),
+                    "textcolor": _rgba("#E5E7EB"),
+                    "trioncolor": _rgba("#F59E0B"),
+                    "varname": f"map_slider_{slot_num}",
                 }
             }
         )
-        parameters_map[dial_id] = [label, label, 0]
+        parameters_map[slider_id] = [label, label, 0]
 
-    # Background Panel (placed last with background: 1): [0, 0, 360, 169]
+        # Matching `×` delete button (live.text, mode 0, 14 x 16 px, hidden: 1)
+        boxes.append(
+            {
+                "box": {
+                    "activebgcolor": _rgba("#2A2C33"),
+                    "activebgoncolor": _rgba("#EF4444"),
+                    "activetextcolor": _rgba("#D1D5DB"),
+                    "activetextoncolor": _rgba("#FFFFFF"),
+                    "appearance": 1,
+                    "bgcolor": _rgba("#26282E"),
+                    "bordercolor": _rgba("#3A3D47"),
+                    "fontface": 1,
+                    "fontname": "Ableton Sans Medium",
+                    "fontsize": 9.0,
+                    "hidden": 1,
+                    "id": del_id,
+                    "maxclass": "live.text",
+                    "mode": 0,
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": ["", ""],
+                    "parameter_enable": 1,
+                    "patching_rect": [326.0 + col * 240.0, 420.0 + row * 24.0, DEL_W, DEL_H],
+                    "presentation": 1,
+                    "presentation_rect": [del_x, y, DEL_W, DEL_H],
+                    "rounded": 2.0,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_enum": ["val1", "val2"],
+                            "parameter_invisible": 2,
+                            "parameter_longname": f"Delete Map {slot_num}",
+                            "parameter_mmax": 1,
+                            "parameter_shortname": f"Del {slot_num}",
+                            "parameter_type": 2,
+                        }
+                    },
+                    "text": "\u00d7",
+                    "texton": "\u00d7",
+                    "varname": f"map_del_{slot_num}",
+                }
+            }
+        )
+        parameters_map[del_id] = [f"Delete Map {slot_num}", f"Del {slot_num}", 0]
+
+    # Background Panel (initial width 156px; resized dynamically by pdc_mapper.js)
     boxes.append(
         {
             "box": {
@@ -468,9 +508,9 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "mode": 0,
                 "numinlets": 1,
                 "numoutlets": 0,
-                "patching_rect": [15.0, 410.0, 360.0, 169.0],
+                "patching_rect": [15.0, 410.0, INITIAL_DEVICE_WIDTH, DEVICE_HEIGHT],
                 "presentation": 1,
-                "presentation_rect": [0.0, 0.0, DEVICE_WIDTH, DEVICE_HEIGHT],
+                "presentation_rect": [0.0, 0.0, INITIAL_DEVICE_WIDTH, DEVICE_HEIGHT],
                 "proportion": 0.5,
                 "rounded": 0,
                 "varname": "bg_panel",
@@ -479,7 +519,8 @@ def build_standalone_maxpat() -> dict[str, Any]:
     )
 
     # =========================================================================
-    # 2. Non-UI Audio, Transport, Hosting, and JS Engine Objects (presentation: 0)
+    # 3. Non-UI Audio, Transport, Hosting, and JS Engine Objects (presentation: 0)
+    #    (Unchanged vst~, plugsync~, transport, and pdc_scanner.js architecture)
     # =========================================================================
 
     # Audio I/O + Hosted Plugin (vst~)
@@ -497,10 +538,11 @@ def build_standalone_maxpat() -> dict[str, Any]:
     )
     boxes.append(_newobj("obj-audio-out", "plugout~", 2, 2, ["signal", "signal"], [30.0, 230.0, 55.0, 22.0], "audio_out"))
 
-    # Live lifecycle & dynamic latency reporting
+    # Live lifecycle, dynamic latency reporting, and dynamic device width
     boxes.append(_newobj("obj-thisdevice", "live.thisdevice", 1, 2, ["bang", "bang"], [150.0, 20.0, 90.0, 22.0], "live_thisdevice"))
     boxes.append(_message("obj-msg-init", "init", [150.0, 55.0, 35.0, 22.0], "msg_init"))
     boxes.append(_newobj("obj-defer-lat", "deferlow", 1, 1, [""], [150.0, 280.0, 60.0, 22.0], "defer_latency"))
+    boxes.append(_newobj("obj-defer-width", "deferlow", 1, 1, [""], [620.0, 310.0, 60.0, 22.0], "defer_width"))
 
     # Host Transport (plugsync~) + Local Named Shifted Transport
     boxes.append(
@@ -529,7 +571,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
         )
     )
 
-    # Decoupled JS Engine #1: LOM Latency Scanner & Shifted Transport Controller
+    # Decoupled JS Engine #1: LOM Latency Scanner & Shifted Transport Controller (untouched)
     boxes.append(
         _newobj(
             "obj-js-scanner",
@@ -548,14 +590,14 @@ def build_standalone_maxpat() -> dict[str, Any]:
         )
     )
 
-    # Decoupled JS Engine #2: 8-Slot Configure-Style Parameter Mapper
+    # Decoupled JS Engine #2: 24-Slot Horizontal Fader Mapper (5 outlets)
     boxes.append(
         _newobj(
             "obj-js-mapper",
             "js pdc_mapper.js",
             1,
-            4,
-            ["", "", "", ""],
+            5,
+            ["", "", "", "", ""],
             [620.0, 260.0, 125.0, 22.0],
             "pdc_mapper_js",
             extra={
@@ -567,7 +609,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
         )
     )
 
-    # Persistent pattr binding for 8 slot mappings across Live Set & .adv saves
+    # Persistent pattr binding for 24 slot mappings across Live Set & .adv saves
     boxes.append(
         _newobj(
             "obj-pattr-map",
@@ -594,24 +636,33 @@ def build_standalone_maxpat() -> dict[str, Any]:
     boxes.append(_newobj("obj-route-plug", "route plug", 1, 2, ["", ""], [490.0, 270.0, 68.0, 22.0], "route_plug_dump"))
     boxes.append(_newobj("obj-prep-plugged", "prepend plug_loaded", 1, 1, [""], [490.0, 310.0, 118.0, 22.0], "prep_plug_loaded"))
 
-    # 8x Dial Prepend Routers (dial 0 .. dial 7 -> pdc_mapper.js)
-    for idx in range(8):
+    # 24x Slider Prepend Routers + 24x Delete Slot Message Boxes
+    for idx in range(NUM_SLOTS):
         slot_num = idx + 1
-        prep_id = f"obj-prep-dial-{slot_num}"
+        col = idx // ROWS_PER_COL
+        row = idx % ROWS_PER_COL
         boxes.append(
             _newobj(
-                prep_id,
-                f"prepend dial {idx}",
+                f"obj-prep-slider-{slot_num}",
+                f"prepend slider {idx}",
                 1,
                 1,
                 [""],
-                [210.0 + idx * 92.0, 360.0, 86.0, 22.0],
-                f"prep_dial_{slot_num}",
+                [210.0 + col * 240.0, 640.0 + row * 24.0, 100.0, 22.0],
+                f"prep_slider_{slot_num}",
+            )
+        )
+        boxes.append(
+            _message(
+                f"obj-msg-del-{slot_num}",
+                f"delete_slot {idx}",
+                [320.0 + col * 240.0, 640.0 + row * 24.0, 88.0, 22.0],
+                f"msg_del_{slot_num}",
             )
         )
 
     # =========================================================================
-    # 3. Patchlines
+    # 4. Patchlines
     # =========================================================================
 
     # Stereo audio flow: plugin~ -> vst~ -> plugout~
@@ -664,17 +715,21 @@ def build_standalone_maxpat() -> dict[str, Any]:
     lines.append(_line("obj-route-plug", 0, "obj-prep-plugged", 0))
     lines.append(_line("obj-prep-plugged", 0, "obj-js-mapper", 0))
 
-    # pdc_mapper.js -> vst~ & UI labels
+    # pdc_mapper.js -> vst~, UI labels, and dynamic setwidth via deferlow -> live.thisdevice
     lines.append(_line("obj-js-mapper", 0, "obj-vst", 0))
     lines.append(_line("obj-js-mapper", 1, "obj-ui-hint", 0))
     lines.append(_line("obj-js-mapper", 2, "obj-ui-plugin-name", 0))
     lines.append(_line("obj-js-mapper", 3, "obj-vst", 0))
+    lines.append(_line("obj-js-mapper", 4, "obj-defer-width", 0))
+    lines.append(_line("obj-defer-width", 0, "obj-thisdevice", 0))
 
-    # 8x live.dial -> prepend dial <0..7> -> pdc_mapper.js
-    for idx in range(8):
+    # 24x live.slider + 24x `×` delete buttons -> pdc_mapper.js
+    for idx in range(NUM_SLOTS):
         slot_num = idx + 1
-        lines.append(_line(f"obj-ui-dial-{slot_num}", 0, f"obj-prep-dial-{slot_num}", 0))
-        lines.append(_line(f"obj-prep-dial-{slot_num}", 0, "obj-js-mapper", 0))
+        lines.append(_line(f"obj-ui-slider-{slot_num}", 0, f"obj-prep-slider-{slot_num}", 0))
+        lines.append(_line(f"obj-prep-slider-{slot_num}", 0, "obj-js-mapper", 0))
+        lines.append(_line(f"obj-ui-del-{slot_num}", 0, f"obj-msg-del-{slot_num}", 0))
+        lines.append(_line(f"obj-msg-del-{slot_num}", 0, "obj-js-mapper", 0))
 
     return {
         "patcher": {
@@ -687,7 +742,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
                 "modernui": 1,
             },
             "classnamespace": "box",
-            "rect": [0, 0, int(DEVICE_WIDTH), int(DEVICE_HEIGHT)],
+            "rect": [0, 0, int(INITIAL_DEVICE_WIDTH), int(DEVICE_HEIGHT)],
             "bglocked": 0,
             "openinpresentation": 1,
             "default_fontsize": 9.5,
@@ -708,8 +763,8 @@ def build_standalone_maxpat() -> dict[str, Any]:
             "boxanimatetime": 200,
             "enablehscroll": 1,
             "enablevscroll": 1,
-            "devicewidth": DEVICE_WIDTH,
-            "description": "Standalone Max for Live PDC Wrapper with self-contained LOM latency scanning, shifted transport, and 8-slot parameter mapping.",
+            "devicewidth": INITIAL_DEVICE_WIDTH,
+            "description": "Standalone Max for Live PDC Wrapper with self-contained LOM latency scanning, shifted transport, and 24 dynamic Configure-style horizontal faders.",
             "digest": "Standalone Ableton PDC Wrapper",
             "tags": "pdc latency wrapper vst3 au ableton",
             "style": "",

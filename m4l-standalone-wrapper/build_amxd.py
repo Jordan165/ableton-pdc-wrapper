@@ -2,15 +2,19 @@
 """
 build_amxd.py
 
-Generates/loads PDC_Wrapper.maxpat, runs strict mandatory automated validators
-(root presentation settings, patchline endpoint/port bounds, 360x165 UI bounding
-checks, non-overlapping interactive controls, and scripting names), compiles
-src/pdc_scanner.js + src/pdc_mapper.js + PDC_Wrapper.maxpat into a frozen binary
-PDC_Wrapper.amxd (mx@c Audio Effect container), and round-trip verifies the binary.
+Generates/loads PDC_Wrapper.maxpat, runs strict mandatory automated validators:
+  1. Initial devicewidth == 156.0 and openinpresentation == 1 (rect == [0, 0, 156, 169]).
+  2. All patchlines reference valid existing box IDs and valid inlet/outlet indices.
+  3. Every presentation == 1 object (excluding bg_panel) satisfies
+     x >= 0, y >= 0, x + w <= 562, and y + h <= 165.
+  4. Zero bounding-box overlaps across all 24 horizontal sliders, 24 `×` delete buttons,
+     and all left-column interactive controls.
+  5. All 24 sliders, 24 `×` buttons, and vertical_divider start with hidden == 1,
+     all non-UI objects have presentation == 0, and all varnames are unique.
 
-Usage:
-    python3 m4l-standalone-wrapper/build_amxd.py
-    python3 m4l-standalone-wrapper/build_amxd.py --output dist/PDC_Wrapper.amxd
+Compiles src/pdc_scanner.js + src/pdc_mapper.js + PDC_Wrapper.maxpat into a
+frozen binary PDC_Wrapper.amxd (mx@c Audio Effect container) and round-trip
+verifies every embedded file.
 """
 
 from __future__ import annotations
@@ -23,10 +27,16 @@ import time
 from pathlib import Path
 from typing import Any
 
-from generate_patch import DEVICE_HEIGHT, DEVICE_WIDTH, write_maxpat
+from generate_patch import (
+    DEVICE_HEIGHT,
+    INITIAL_DEVICE_WIDTH,
+    MAX_DEVICE_WIDTH,
+    NUM_SLOTS,
+    write_maxpat,
+)
 
 MAC_HFS_EPOCH_OFFSET = 2082844800
-INTERACTIVE_CLASSES = {"live.dial", "live.text"}
+INTERACTIVE_CLASSES = {"live.slider", "live.text", "live.dial"}
 UI_MAX_Y_BOUND = 165.0
 
 
@@ -38,15 +48,7 @@ def rects_overlap(r1: list[float], r2: list[float]) -> bool:
 
 
 def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
-    """
-    Runs all mandatory validation checks required before building PDC_Wrapper.amxd:
-      1. openinpresentation == 1 and devicewidth == 360.0 (and rect == [0, 0, 360, 169]).
-      2. All patchlines reference valid existing box IDs and valid inlet/outlet indices.
-      3. Every object with presentation == 1 (excluding bg_panel) satisfies
-         x >= 0, y >= 0, x + w <= 360, y + h <= 165, and fontsize == 9.5.
-      4. No two interactive controls (live.dial, live.text) have overlapping bounding boxes.
-      5. All non-UI objects have presentation == 0 and all varnames are unique.
-    """
+    """Runs all mandatory structural, patchline, bounds, hidden, and overlap checks."""
     errors: list[str] = []
 
     if not isinstance(data, dict) or "patcher" not in data:
@@ -56,13 +58,20 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
     if not isinstance(patcher, dict):
         return ["'patcher' must be a JSON object."]
 
-    # --- Check 1: Root presentation & device width ---
+    # --- Check 1: Initial devicewidth == 156.0 and openinpresentation == 1 ---
     if patcher.get("openinpresentation") != 1:
-        errors.append(f"Check 1 failed: openinpresentation must be 1 (got {patcher.get('openinpresentation')!r}).")
-    if float(patcher.get("devicewidth", 0.0)) != DEVICE_WIDTH:
-        errors.append(f"Check 1 failed: devicewidth must be {DEVICE_WIDTH} (got {patcher.get('devicewidth')!r}).")
-    if patcher.get("rect") != [0, 0, int(DEVICE_WIDTH), int(DEVICE_HEIGHT)]:
-        errors.append(f"Check 1 failed: rect must be [0, 0, 360, 169] (got {patcher.get('rect')!r}).")
+        errors.append(
+            f"Check 1 failed: openinpresentation must be 1 (got {patcher.get('openinpresentation')!r})."
+        )
+    if float(patcher.get("devicewidth", 0.0)) != INITIAL_DEVICE_WIDTH:
+        errors.append(
+            f"Check 1 failed: initial devicewidth must be {INITIAL_DEVICE_WIDTH} "
+            f"(got {patcher.get('devicewidth')!r})."
+        )
+    if patcher.get("rect") != [0, 0, int(INITIAL_DEVICE_WIDTH), int(DEVICE_HEIGHT)]:
+        errors.append(
+            f"Check 1 failed: initial rect must be [0, 0, 156, 169] (got {patcher.get('rect')!r})."
+        )
 
     boxes_raw = patcher.get("boxes", [])
     lines_raw = patcher.get("lines", [])
@@ -72,6 +81,8 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
     box_by_id: dict[str, dict[str, Any]] = {}
     seen_varnames: set[str] = set()
     interactive_rects: list[tuple[str, str, list[float]]] = []
+    slider_count = 0
+    del_count = 0
 
     for idx, entry in enumerate(boxes_raw):
         if not isinstance(entry, dict) or "box" not in entry or not isinstance(entry["box"], dict):
@@ -100,88 +111,116 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
         if pres not in (0, 1):
             errors.append(f"Box '{box_id}' must explicitly set presentation to 0 or 1 (got {pres!r}).")
 
-        # --- Check 3: Presentation bounds & UI fontsize ---
+        if maxclass == "live.dial":
+            errors.append(f"Legacy live.dial '{box_id}' must be removed in favor of 24 horizontal live.sliders.")
+
+        # --- Check 2 (Bounds): every presentation==1 object (excluding bg_panel) <= 562x165 ---
         if pres == 1:
             prect = box.get("presentation_rect")
             if not (isinstance(prect, list) and len(prect) == 4):
-                errors.append(f"Check 3 failed: UI box '{box_id}' has invalid presentation_rect {prect!r}.")
+                errors.append(f"Bounds check failed: UI box '{box_id}' has invalid presentation_rect {prect!r}.")
             else:
                 x, y, w, h = [float(v) for v in prect]
                 is_bg_panel = (varname == "bg_panel" or box.get("background") == 1)
                 if is_bg_panel:
-                    if [x, y, w, h] != [0.0, 0.0, DEVICE_WIDTH, DEVICE_HEIGHT]:
+                    if [x, y, w, h] != [0.0, 0.0, INITIAL_DEVICE_WIDTH, DEVICE_HEIGHT]:
                         errors.append(
-                            f"Check 3 failed: background panel '{box_id}' must be [0, 0, 360, 169], got {prect}."
+                            f"Bounds check failed: bg_panel '{box_id}' initial rect must be "
+                            f"[0, 0, 156, 169], got {prect}."
                         )
                 else:
-                    if x < 0 or y < 0 or (x + w) > DEVICE_WIDTH or (y + h) > UI_MAX_Y_BOUND:
+                    if x < 0 or y < 0 or (x + w) > MAX_DEVICE_WIDTH or (y + h) > UI_MAX_Y_BOUND:
                         errors.append(
-                            f"Check 3 failed: UI box '{box_id}' ({varname}) rect {prect} "
-                            f"violates bounds [0..{DEVICE_WIDTH}, 0..{UI_MAX_Y_BOUND}]."
+                            f"Bounds check failed: UI box '{box_id}' ({varname}) rect {prect} "
+                            f"violates [0..{MAX_DEVICE_WIDTH}, 0..{UI_MAX_Y_BOUND}]."
                         )
 
                 if maxclass in INTERACTIVE_CLASSES:
                     interactive_rects.append((box_id, varname or box_id, [x, y, w, h]))
 
-            if box.get("fontsize") != 9.5:
-                errors.append(
-                    f"Check 3 failed: UI box '{box_id}' ({varname}) must have fontsize 9.5 (got {box.get('fontsize')!r})."
-                )
+            # Verify 24 sliders, 24 `×` buttons, and vertical_divider initial hidden & styles
+            if varname and varname.startswith("map_slider_"):
+                slider_count += 1
+                if maxclass != "live.slider" or box.get("orientation") != 0:
+                    errors.append(f"Slider '{box_id}' must be horizontal live.slider (orientation: 0).")
+                if box.get("hidden") != 1:
+                    errors.append(f"Slider '{box_id}' must start with hidden == 1.")
+                if box.get("fontsize") != 9.0:
+                    errors.append(f"Slider '{box_id}' must have fontsize 9.0.")
+                if prect and [float(prect[2]), float(prect[3])] != [110.0, 16.0]:
+                    errors.append(f"Slider '{box_id}' must be 110x16px, got {prect[2]}x{prect[3]}.")
+            elif varname and varname.startswith("map_del_"):
+                del_count += 1
+                if maxclass != "live.text" or box.get("mode") != 0 or box.get("text") != "\u00d7":
+                    errors.append(f"Delete button '{box_id}' must be live.text mode 0 with text '×'.")
+                if box.get("hidden") != 1:
+                    errors.append(f"Delete button '{box_id}' must start with hidden == 1.")
+                if box.get("fontsize") != 9.0:
+                    errors.append(f"Delete button '{box_id}' must have fontsize 9.0.")
+                if prect and [float(prect[2]), float(prect[3])] != [14.0, 16.0]:
+                    errors.append(f"Delete button '{box_id}' must be 14x16px, got {prect[2]}x{prect[3]}.")
+            elif varname == "vertical_divider":
+                if box.get("hidden") != 1:
+                    errors.append("vertical_divider must start with hidden == 1.")
         else:
-            # Non-UI box must not leak into presentation
             if maxclass in INTERACTIVE_CLASSES:
                 errors.append(f"Interactive control '{box_id}' must have presentation == 1.")
 
-    # --- Check 4: Zero overlapping interactive controls (live.dial, live.text) ---
+    if slider_count != NUM_SLOTS:
+        errors.append(f"Expected exactly {NUM_SLOTS} horizontal live.slider slots, found {slider_count}.")
+    if del_count != NUM_SLOTS:
+        errors.append(f"Expected exactly {NUM_SLOTS} delete '×' buttons, found {del_count}.")
+
+    # --- Check 3: Zero bounding-box overlaps across all interactive controls ---
     for i in range(len(interactive_rects)):
         id_a, name_a, rect_a = interactive_rects[i]
         for j in range(i + 1, len(interactive_rects)):
             id_b, name_b, rect_b = interactive_rects[j]
             if rects_overlap(rect_a, rect_b):
                 errors.append(
-                    f"Check 4 failed: Interactive controls '{id_a}' ({name_a}, {rect_a}) "
-                    f"and '{id_b}' ({name_b}, {rect_b}) overlap!"
+                    f"Overlap check failed: '{id_a}' ({name_a}, {rect_a}) overlaps "
+                    f"'{id_b}' ({name_b}, {rect_b})!"
                 )
 
-    # --- Check 2: Patchline endpoint & port-index validation ---
+    # --- Check 4: Patchline endpoint & port-index validation ---
     seen_cords: set[tuple[str, int, str, int]] = set()
     for idx, entry in enumerate(lines_raw):
         if not isinstance(entry, dict) or "patchline" not in entry or not isinstance(entry["patchline"], dict):
-            errors.append(f"Check 2 failed: lines[{idx}] malformed.")
+            errors.append(f"Patchline check failed: lines[{idx}] malformed.")
             continue
         pl = entry["patchline"]
         src = pl.get("source")
         dst = pl.get("destination")
         if not (isinstance(src, list) and len(src) == 2 and isinstance(dst, list) and len(dst) == 2):
-            errors.append(f"Check 2 failed: lines[{idx}] malformed source/destination.")
+            errors.append(f"Patchline check failed: lines[{idx}] malformed source/destination.")
             continue
 
         src_id, src_port = src[0], src[1]
         dst_id, dst_port = dst[0], dst[1]
 
         if src_id not in box_by_id:
-            errors.append(f"Check 2 failed: lines[{idx}] references unknown source '{src_id}'.")
+            errors.append(f"Patchline check failed: lines[{idx}] unknown source '{src_id}'.")
             continue
         if dst_id not in box_by_id:
-            errors.append(f"Check 2 failed: lines[{idx}] references unknown destination '{dst_id}'.")
+            errors.append(f"Patchline check failed: lines[{idx}] unknown destination '{dst_id}'.")
             continue
         if src_id == dst_id:
-            errors.append(f"Check 2 failed: lines[{idx}] self-loop on '{src_id}'.")
+            errors.append(f"Patchline check failed: lines[{idx}] self-loop on '{src_id}'.")
 
         src_outlets = box_by_id[src_id].get("numoutlets", 0)
         dst_inlets = box_by_id[dst_id].get("numinlets", 0)
         if not isinstance(src_port, int) or src_port < 0 or src_port >= src_outlets:
             errors.append(
-                f"Check 2 failed: lines[{idx}] outlet {src_port} out of bounds for '{src_id}' (numoutlets={src_outlets})."
+                f"Patchline check failed: lines[{idx}] outlet {src_port} out of range for '{src_id}' (numoutlets={src_outlets})."
             )
         if not isinstance(dst_port, int) or dst_port < 0 or dst_port >= dst_inlets:
             errors.append(
-                f"Check 2 failed: lines[{idx}] inlet {dst_port} out of bounds for '{dst_id}' (numinlets={dst_inlets})."
+                f"Patchline check failed: lines[{idx}] inlet {dst_port} out of range for '{dst_id}' (numinlets={dst_inlets})."
             )
 
         cord = (src_id, src_port, dst_id, dst_port)
         if cord in seen_cords:
-            errors.append(f"Check 2 failed: duplicate patchline {cord}.")
+            errors.append(f"Patchline check failed: duplicate cord {cord}.")
         seen_cords.add(cord)
 
     return errors
@@ -228,15 +267,14 @@ def pack_frozen_amxd(
     embedded_files: list[tuple[str, bytes, bytes]],
     device_type: bytes = b"aaaa",
 ) -> bytes:
-    """Packs patcher JSON and multiple embedded JS files into a frozen mx@c .amxd binary."""
+    """Packs patcher JSON and embedded JS scripts into a frozen mx@c .amxd binary."""
     mac_timestamp = int(time.time()) + MAC_HFS_EPOCH_OFFSET
-    header_size = 16  # 'mx@c' (4) + hdr_size (4) + dlst_offset (8)
+    header_size = 16
 
     blobs: list[bytes] = []
     dires: list[bytes] = []
     cursor = header_size
 
-    # Entry 0: Main device patcher
     blobs.append(patcher_bytes)
     dires.append(
         _build_dire_entry(
@@ -250,7 +288,6 @@ def pack_frozen_amxd(
     )
     cursor += len(patcher_bytes)
 
-    # Embedded dependencies (pdc_scanner.js, pdc_mapper.js)
     for fname, ftype, fbytes in embedded_files:
         blobs.append(fbytes)
         dires.append(
@@ -365,7 +402,6 @@ def main() -> int:
     else:
         patch_dict = json.loads(maxpat_path.read_text(encoding="utf-8"))
 
-    # Run all mandatory automated validators
     errors = validate_standalone_maxpat(patch_dict)
     if errors:
         print("ERROR: Standalone PDC_Wrapper.maxpat validation FAILED:", file=sys.stderr)
@@ -377,8 +413,8 @@ def main() -> int:
     lines = patch_dict["patcher"]["lines"]
     ui_count = sum(1 for b in boxes if b["box"].get("presentation") == 1)
     print(
-        f"[build_amxd] Validation PASSED: {len(boxes)} boxes ({ui_count} UI in 360x169 grid), "
-        f"{len(lines)} patchlines, 0 overlaps, all bounds <= 360x165."
+        f"[build_amxd] Validation PASSED: {len(boxes)} boxes ({ui_count} UI: 24 sliders + 24 '×' + left column), "
+        f"{len(lines)} patchlines, initial width=156px, max bounds<=562x165, 0 overlaps."
     )
 
     patcher_bytes = (json.dumps(patch_dict, indent="\t") + "\n").encode("utf-8")
