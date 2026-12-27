@@ -48,13 +48,17 @@ var DRIFT_THRESHOLD_TICKS = 15.0;
 var POST_START_GRACE_MS = 250;
 var LOOP_BACKWARD_JUMP_TICKS = 60.0;
 var LOCK_DETECT_CONSECUTIVE_LIMIT = 5;
-var SPACEBAR_DEBOUNCE_MS = 150;
+var SPACEBAR_DEBOUNCE_MS = 250;
+var SPACEBAR_NATIVE_CHECK_MS = 55;
+var SPACEBAR_RECENT_LIVE_MS = 120;
 var SHARED_DICT_NAME = "pdc_wrapper_shared_prefs";
 
 var isInitialized = false;
 var isScanning = false;
 var thisDeviceId = 0;
 var cachedFastTrackId = 0;
+var uniqueTransportName = "";
+var hasHostedPlugin = false;
 
 var upstreamLatencyMs = 0.0;
 var reportedHostedLatencySamples = -1;
@@ -66,6 +70,8 @@ var hostSigNum = 4;
 var hostSigDen = 4;
 var hostRawBeats = 0.0;
 var prevHostTicks = -1.0;
+var lastLivePlayChangeMs = 0;
+var pendingSpacePressMs = 0;
 
 // Local shifted transport closed-loop state
 var localTransportRunning = 0;
@@ -85,6 +91,7 @@ var latencyTask = null;
 var pollTask = null;
 var loopTailTask = null;
 var stopTailTask = null;
+var spaceCheckTask = null;
 var sharedPrefsDict = null;
 
 // -----------------------------------------------------------------------------
@@ -317,6 +324,82 @@ function walkDeviceList(deviceIds, incomingMs, state, attachObs) {
     return cumulativeMs;
 }
 
+function onLivePlayingChanged() {
+    if (!isInitialized) {
+        return;
+    }
+    lastLivePlayChangeMs = nowMs();
+}
+
+function getPatcherRefScanner() {
+    if (typeof this !== "undefined" && this && this.patcher) {
+        return this.patcher;
+    }
+    if (typeof patcher !== "undefined" && patcher) {
+        return patcher;
+    }
+    return null;
+}
+
+function getVstHostBox() {
+    var p = getPatcherRefScanner();
+    if (!p || typeof p.getnamed !== "function") {
+        return null;
+    }
+    return p.getnamed("vst_host");
+}
+
+function sendVstHostMsg(cmd, arg) {
+    var box = getVstHostBox();
+    if (!box) {
+        return;
+    }
+    try {
+        if (arguments.length >= 2) {
+            box.message(cmd, arg);
+        } else {
+            box.message(cmd);
+        }
+    } catch (e) {
+        // Ignore in headless tests
+    }
+}
+
+/**
+ * Guarantees every PDC_Wrapper instance in Live uses a 100% isolated transport name
+ * (`pdc_tr_<thisDeviceId>`), eliminating cross-talk when multiple wrappers are chained
+ * or duplicated (since `---` does not always expand inside @name/@transport attributes).
+ */
+function ensureUniqueTransportName(deviceId) {
+    var desired = (deviceId && deviceId > 0)
+        ? ("pdc_tr_" + deviceId)
+        : (uniqueTransportName || ("pdc_tr_r" + Math.floor(Math.random() * 1000000000)));
+    if (desired === uniqueTransportName) {
+        return;
+    }
+    uniqueTransportName = desired;
+    outlet(0, "name", uniqueTransportName);
+    outlet(0, "clocksource", "internal");
+    sendVstHostMsg("transport", uniqueTransportName);
+}
+
+function detectExistingHostedPlugin() {
+    var box = getVstHostBox();
+    if (!box || typeof box.getattr !== "function") {
+        return false;
+    }
+    try {
+        var plug = box.getattr("currentplug");
+        if (Array.isArray(plug)) {
+            plug = plug.length > 0 ? plug[0] : "";
+        }
+        var s = plug ? String(plug).replace(/^\s+|\s+$/g, "") : "";
+        return s.length > 0 && s !== "<none>" && s !== "none";
+    } catch (e) {
+        return false;
+    }
+}
+
 function scanUpstreamLatency(attachObs) {
     isScanning = true;
     var state = { found: false, foundLatencyMs: 0.0 };
@@ -328,6 +411,7 @@ function scanUpstreamLatency(attachObs) {
             return;
         }
         thisDeviceId = parseInt(selfApi.id, 10);
+        ensureUniqueTransportName(thisDeviceId);
 
         // Fast-path for latency-only updates & fallback polls on regular non-group tracks:
         // avoids traversing dozens of unrelated tracks on Max's main UI thread.
@@ -343,7 +427,7 @@ function scanUpstreamLatency(attachObs) {
                         clockLockStreak = 0;
                         clockLockedWarning = false;
                         emitPdcReadout(upstreamLatencyMs);
-                        if (hostPlaying === 1) {
+                        if (hostPlaying === 1 && hasHostedPlugin) {
                             resyncTransportImmediate();
                         }
                     }
@@ -373,6 +457,7 @@ function scanUpstreamLatency(attachObs) {
             attachObserver(latencyObservers, "live_set", "tempo", onSongTransportMetaChanged);
             attachObserver(latencyObservers, "live_set", "signature_numerator", onSongTransportMetaChanged);
             attachObserver(latencyObservers, "live_set", "signature_denominator", onSongTransportMetaChanged);
+            attachObserver(latencyObservers, "live_set", "is_playing", onLivePlayingChanged);
         }
 
         // 1. Build track graph and parent -> children Group hierarchy
@@ -706,6 +791,15 @@ function resyncTransportImmediate() {
     inLoopTail = false;
     inStopTail = false;
 
+    if (!hasHostedPlugin) {
+        if (localTransportRunning === 1) {
+            stopLocalTransportNow();
+        }
+        return;
+    }
+
+    ensureUniqueTransportName(thisDeviceId);
+
     var hostTicks = Math.max(0.0, hostRawBeats * TICKS_PER_BEAT);
     var latencyTicks = getLatencyTicks(upstreamLatencyMs, hostBpm);
     var ticksPerMs = getTicksPerMs(hostBpm);
@@ -745,6 +839,31 @@ function host_state(playing) {
     hostPlaying = nextPlaying;
 
     if (stateChanged) {
+        lastLivePlayChangeMs = nowMs();
+
+        if (!hasHostedPlugin) {
+            // Check once if a restored vst~ blob just came online
+            if (detectExistingHostedPlugin()) {
+                hasHostedPlugin = true;
+                sendVstHostMsg("bypass", 0);
+                ensureUniqueTransportName(thisDeviceId);
+            } else {
+                prevHostTicks = -1.0;
+                if (inPreroll) {
+                    cancelPrerollDelay();
+                }
+                cancelTask(loopTailTask);
+                cancelTask(stopTailTask);
+                inPreroll = false;
+                inLoopTail = false;
+                inStopTail = false;
+                if (localTransportRunning === 1) {
+                    stopLocalTransportNow();
+                }
+                return;
+            }
+        }
+
         if (hostPlaying === 1) {
             clockLockStreak = 0;
             refreshSongMetaFromLiveSet(true);
@@ -773,7 +892,7 @@ function host_ticks(rawBeats) {
     }
     hostRawBeats = beats;
 
-    if (hostPlaying !== 1) {
+    if (hostPlaying !== 1 || !hasHostedPlugin) {
         return;
     }
 
@@ -830,7 +949,7 @@ function host_ticks(rawBeats) {
  * Verifies the actual transport position against `hostTicks - latencyTicks` and corrects drift.
  */
 function local_ticks(actualLocalTicks) {
-    if (hostPlaying !== 1 || inPreroll || inLoopTail || inStopTail || localTransportRunning !== 1) {
+    if (!hasHostedPlugin || hostPlaying !== 1 || inPreroll || inLoopTail || inStopTail || localTransportRunning !== 1) {
         return;
     }
 
@@ -881,12 +1000,34 @@ function local_ticks(actualLocalTicks) {
 }
 
 /**
- * Forward Spacebar Play/Stop to Ableton Live even when the floating `vst~` editor window
- * has keyboard focus. Uses a shared Dict timestamp debounce so multiple PDC_Wrapper
- * instances never double-toggle and typing spaces in Search never triggers Play/Stop.
+ * Called when vst~ finishes loading or restoring a plugin.
+ * Unbypasses vst~, ensures our isolated per-instance transport is bound, and syncs if playing.
  */
-function toggle_live_play() {
+function plug_loaded() {
+    hasHostedPlugin = true;
+    sendVstHostMsg("bypass", 0);
+    ensureUniqueTransportName(thisDeviceId);
+    sendTransportMeta();
+    if (hostPlaying === 1) {
+        refreshSongMetaFromLiveSet(true);
+        resyncTransportImmediate();
+    }
+}
+
+/**
+ * Deferred 55ms verification for Spacebar forwarding:
+ * Only toggles Ableton Live's transport if Live did NOT already react natively
+ * (i.e. when the floating `vst~` editor window had OS keyboard focus and swallowed Spacebar).
+ */
+function onSpaceCheck() {
     var now = nowMs();
+
+    // If Ableton Live's `is_playing` changed just before or during our 55ms wait,
+    // Live handled Spacebar natively — DO NOT double-toggle!
+    if (lastLivePlayChangeMs >= (pendingSpacePressMs - SPACEBAR_RECENT_LIVE_MS)) {
+        return;
+    }
+
     var d = getPrefsDict();
     if (d) {
         try {
@@ -908,6 +1049,7 @@ function toggle_live_play() {
             return;
         }
         var isPlaying = getSafeNumber(songApi, "is_playing", hostPlaying);
+        lastLivePlayChangeMs = now;
         if (isPlaying) {
             songApi.call("stop_playing");
         } else {
@@ -918,13 +1060,60 @@ function toggle_live_play() {
     }
 }
 
+/**
+ * Forward Spacebar Play/Stop to Ableton Live ONLY when a floating `vst~` editor window
+ * swallows Spacebar. Waits 55ms to confirm Live didn't already handle Spacebar natively,
+ * preventing the "plays 1 second then stops" double-toggle bug when the plugin UI is closed.
+ */
+function toggle_live_play() {
+    // Empty wrapper has no floating plugin UI window to steal Spacebar focus
+    if (!hasHostedPlugin) {
+        return;
+    }
+
+    var now = nowMs();
+
+    // If Live already toggled playback right before [key] fired, do nothing
+    if ((now - lastLivePlayChangeMs) < SPACEBAR_RECENT_LIVE_MS) {
+        return;
+    }
+
+    // Respect Search box typing or recent Spacebar debounce across instances
+    var d = getPrefsDict();
+    if (d) {
+        try {
+            if (d.contains("last_space_ms")) {
+                var lastMs = Number(d.get("last_space_ms")) || 0;
+                if ((now - lastMs) < SPACEBAR_DEBOUNCE_MS) {
+                    return;
+                }
+            }
+        } catch (e) {
+            // Ignore Dict errors
+        }
+    }
+
+    pendingSpacePressMs = now;
+    if (typeof Task !== "undefined") {
+        if (!spaceCheckTask) {
+            spaceCheckTask = new Task(onSpaceCheck, this);
+        }
+        spaceCheckTask.cancel();
+        spaceCheckTask.schedule(SPACEBAR_NATIVE_CHECK_MS);
+    } else {
+        onSpaceCheck();
+    }
+}
+
 function host_timesig(num, den) {
     var n = parseInt(num, 10);
     var d = parseInt(den, 10);
     if (n > 0 && d > 0 && (n !== hostSigNum || d !== hostSigDen)) {
         hostSigNum = n;
         hostSigDen = d;
-        outlet(0, "timesig", hostSigNum, hostSigDen);
+        if (hasHostedPlugin) {
+            outlet(0, "timesig", hostSigNum, hostSigDen);
+        }
     }
 }
 
@@ -932,9 +1121,11 @@ function host_bpm(bpmVal) {
     var bpm = Number(bpmVal);
     if (isFinite(bpm) && bpm > 1.0 && Math.abs(bpm - hostBpm) > 0.001) {
         hostBpm = bpm;
-        outlet(0, "tempo", hostBpm);
-        if (hostPlaying === 1) {
-            resyncTransportImmediate();
+        if (hasHostedPlugin) {
+            outlet(0, "tempo", hostBpm);
+            if (hostPlaying === 1) {
+                resyncTransportImmediate();
+            }
         }
     }
 }
@@ -966,6 +1157,9 @@ function runFastRecalcTask() {
 function runFallbackPollTask() {
     if (!isInitialized || isScanning) {
         return;
+    }
+    if (!hasHostedPlugin && detectExistingHostedPlugin()) {
+        plug_loaded();
     }
     scanUpstreamLatency(false);
 }
@@ -1003,9 +1197,14 @@ function init() {
     isInitialized = true;
     clockLockStreak = 0;
     clockLockedWarning = false;
+    hasHostedPlugin = detectExistingHostedPlugin();
+    sendVstHostMsg("bypass", hasHostedPlugin ? 0 : 1);
     refreshSongMetaFromLiveSet(true);
     scanUpstreamLatency(true);
-    sendTransportMeta();
+    ensureUniqueTransportName(thisDeviceId);
+    if (hasHostedPlugin) {
+        sendTransportMeta();
+    }
     startFallbackPoll();
 }
 
@@ -1026,11 +1225,13 @@ function notifydeleted() {
     cancelTask(pollTask);
     cancelTask(loopTailTask);
     cancelTask(stopTailTask);
+    cancelTask(spaceCheckTask);
     structureTask = null;
     latencyTask = null;
     pollTask = null;
     loopTailTask = null;
     stopTailTask = null;
+    spaceCheckTask = null;
     disposeObservers(structuralObservers);
     disposeObservers(latencyObservers);
 }
@@ -1049,13 +1250,18 @@ if (typeof module !== "undefined" && module.exports) {
         host_timesig: host_timesig,
         host_bpm: host_bpm,
         hosted_latency: hosted_latency,
+        plug_loaded: plug_loaded,
         preroll_release: preroll_release,
         onPrerollRelease: onPrerollRelease,
         onLoopTailRelease: onLoopTailRelease,
         onStopTailRelease: onStopTailRelease,
         toggle_live_play: toggle_live_play,
+        onSpaceCheck: onSpaceCheck,
+        onLivePlayingChanged: onLivePlayingChanged,
         clearGraceForTest: function () { ignoreDriftUntilMs = 0; },
         getUpstreamLatencyMs: function () { return upstreamLatencyMs; },
+        getUniqueTransportName: function () { return uniqueTransportName; },
+        getHasHostedPlugin: function () { return hasHostedPlugin; },
         getTransportState: function () {
             return {
                 localTransportRunning: localTransportRunning,

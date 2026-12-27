@@ -4868,7 +4868,16 @@
                     ],
                     "presentation": 0,
                     "text": "vst~ 2 2 @autosave 1 @floateditorwindow 1 @transport ---pdc_transport",
-                    "varname": "vst_host"
+                    "varname": "vst_host",
+                    "parameter_enable": 1,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_invisible": 1,
+                            "parameter_longname": "Hosted Plugin",
+                            "parameter_shortname": "Hosted Plugin",
+                            "parameter_type": 3
+                        }
+                    }
                 }
             },
             {
@@ -5391,7 +5400,16 @@
                     ],
                     "presentation": 0,
                     "text": "pattr map_state @bindto pdc_mapper_js",
-                    "varname": "pattr_map_state"
+                    "varname": "pattr_map_state",
+                    "parameter_enable": 1,
+                    "saved_attribute_attributes": {
+                        "valueof": {
+                            "parameter_invisible": 1,
+                            "parameter_longname": "Map State",
+                            "parameter_shortname": "Map State",
+                            "parameter_type": 3
+                        }
+                    }
                 }
             },
             {
@@ -7534,6 +7552,18 @@
             {
                 "patchline": {
                     "source": [
+                        "obj-prep-plugged",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-scanner",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
                         "obj-js-mapper",
                         0
                     ],
@@ -9035,6 +9065,16 @@
             "obj-ui-del-24": [
                 "Delete Map 24",
                 "Del 24",
+                0
+            ],
+            "obj-vst": [
+                "Hosted Plugin",
+                "Hosted Plugin",
+                0
+            ],
+            "obj-pattr-map": [
+                "Map State",
+                "Map State",
                 0
             ]
         },

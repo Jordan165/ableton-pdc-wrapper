@@ -56,6 +56,7 @@ var favoritePaths = [];
 var recentPaths = [];
 var pendingEnterLoad = false;
 var searchTask = null;
+var verifyRestoreTask = null;
 var sharedPrefsDict = null;
 
 // 1-based parameter name cache populated by vst~ `params` dump (outlet 2)
@@ -109,6 +110,36 @@ function sendBoxMsg(varname) {
         box.message.apply(box, args);
     } catch (e) {
         // Ignore in headless environments
+    }
+}
+
+function notifyStateChanged() {
+    if (typeof notifyclients === "function") {
+        try {
+            notifyclients();
+        } catch (e) {
+            // Ignore in headless test environments
+        }
+    }
+}
+
+function getHostedPluginFromVst() {
+    var box = getNamedBox("vst_host");
+    if (!box || typeof box.getattr !== "function") {
+        return "";
+    }
+    try {
+        var plug = box.getattr("currentplug");
+        if (Array.isArray(plug)) {
+            plug = plug.length > 0 ? plug[0] : "";
+        }
+        var s = plug ? String(plug).replace(/^\s+|\s+$/g, "") : "";
+        if (!s || s === "<none>" || s === "none") {
+            return "";
+        }
+        return s;
+    } catch (e) {
+        return "";
     }
 }
 
@@ -881,6 +912,7 @@ function loadPluginByPath(fullPath, displayName) {
     outlet(3, "params");
     outlet(3, "get", -10);
     setHint("Loaded: " + displayName);
+    notifyStateChanged();
 }
 
 // -----------------------------------------------------------------------------
@@ -923,6 +955,7 @@ function plug_loaded() {
     outlet(3, "params");
     outlet(3, "get", -10);
     setHint("Loaded (" + countMappedSlots() + "/" + NUM_SLOTS + ")");
+    notifyStateChanged();
 }
 
 function param_name() {
@@ -991,6 +1024,7 @@ function vst_param(paramIndex, value) {
 
         updateDynamicLayout();
         setHint("Mapped: " + label);
+        notifyStateChanged();
         return;
     }
 
@@ -1022,6 +1056,7 @@ function slider(slotIndex, value) {
     isSyncing = true;
     outlet(0, hostedParamIdx, clamped);
     isSyncing = false;
+    notifyStateChanged();
 }
 
 function dial(slotIndex, value) {
@@ -1067,6 +1102,7 @@ function delete_slot(slotIndex) {
     } else {
         setHint(mapped > 0 ? ("Ready (" + mapped + "/" + NUM_SLOTS + ")") : "Ready");
     }
+    notifyStateChanged();
 }
 
 function clear_maps() {
@@ -1081,32 +1117,135 @@ function clear_maps() {
 
     updateDynamicLayout();
     setHint(mapMode ? "Touch param..." : "Ready");
+    notifyStateChanged();
 }
 
 // -----------------------------------------------------------------------------
-// Pattr State Persistence & Lifecycle
+// Pattr State Persistence (Save / Load / Cmd+D Duplicate) & Lifecycle
 // -----------------------------------------------------------------------------
 
+function verifyRestoredPlugin() {
+    var hosted = getHostedPluginFromVst();
+    if (hosted) {
+        // vst~ already restored its native Blob preset cleanly — do NOT call `plug`
+        // (which would overwrite the restored internal plugin preset with defaults).
+        if (currentPluginName === "No Plugin Loaded") {
+            var clean = stripPluginExtension(extractBasename(hosted));
+            if (clean) {
+                setPluginLabel(clean);
+            }
+        }
+        outlet(3, "params");
+        outlet(3, "get", -10);
+        return;
+    }
+
+    // Fallback: if vst~ Blob did not restore a plugin (e.g. cross-machine path or legacy set)
+    // and we saved a pluginPath, load it automatically and re-apply mapped slider values.
+    if (currentPluginPath) {
+        outlet(3, "plug", currentPluginPath);
+        outlet(3, "params");
+        outlet(3, "get", -10);
+        isSyncing = true;
+        for (var i = 0; i < NUM_SLOTS; i++) {
+            if (slotToParam[i] >= 1) {
+                outlet(0, slotToParam[i], slotValues[i]);
+            }
+        }
+        isSyncing = false;
+    }
+}
+
+function scheduleVerifyRestoredPlugin() {
+    if (typeof Task === "undefined") {
+        return;
+    }
+    if (!verifyRestoreTask) {
+        verifyRestoreTask = new Task(verifyRestoredPlugin, this);
+    }
+    verifyRestoreTask.cancel();
+    verifyRestoreTask.schedule(350);
+}
+
 function getvalueof() {
-    return slotToParam.slice();
+    return JSON.stringify({
+        v: 2,
+        pluginName: currentPluginName,
+        pluginPath: currentPluginPath,
+        slots: slotToParam.slice(),
+        names: slotNames.slice(),
+        values: slotValues.slice()
+    });
 }
 
 function setvalueof() {
-    var compacted = [];
-    for (var i = 0; i < arguments.length && compacted.length < NUM_SLOTS; i++) {
-        var idx = parseInt(arguments[i], 10);
-        if (!isNaN(idx) && idx >= 1) {
-            compacted.push(idx);
+    var parsedObj = null;
+    if (arguments.length >= 1) {
+        var joined = "";
+        for (var a = 0; a < arguments.length; a++) {
+            if (a > 0) joined += " ";
+            joined += String(arguments[a]);
+        }
+        var trimmed = joined.replace(/^\s+|\s+$/g, "");
+        if (trimmed.charAt(0) === "{") {
+            try {
+                parsedObj = JSON.parse(trimmed);
+            } catch (e) {
+                parsedObj = null;
+            }
+        }
+    }
+
+    var compactedSlots = [];
+    var compactedNames = [];
+    var compactedValues = [];
+
+    if (parsedObj && typeof parsedObj === "object") {
+        if (typeof parsedObj.pluginPath === "string") {
+            currentPluginPath = parsedObj.pluginPath;
+        }
+        if (typeof parsedObj.pluginName === "string" && parsedObj.pluginName.length > 0) {
+            setPluginLabel(parsedObj.pluginName);
+        }
+        var srcSlots = Array.isArray(parsedObj.slots) ? parsedObj.slots : [];
+        var srcNames = Array.isArray(parsedObj.names) ? parsedObj.names : [];
+        var srcValues = Array.isArray(parsedObj.values) ? parsedObj.values : [];
+
+        for (var i = 0; i < srcSlots.length && compactedSlots.length < NUM_SLOTS; i++) {
+            var idx = parseInt(srcSlots[i], 10);
+            if (!isNaN(idx) && idx >= 1) {
+                compactedSlots.push(idx);
+                var nm = (i < srcNames.length && typeof srcNames[i] === "string" && srcNames[i].length > 0)
+                    ? srcNames[i]
+                    : ((idx <= paramNames.length) ? sanitizeParamLabel(paramNames[idx - 1], idx) : ("Param " + idx));
+                compactedNames.push(nm);
+                var val = (i < srcValues.length && isFinite(Number(srcValues[i])))
+                    ? Math.max(0.0, Math.min(1.0, Number(srcValues[i])))
+                    : 0.0;
+                compactedValues.push(val);
+            }
+        }
+    } else {
+        // Legacy format fallback: flat list of 1-based hosted parameter indices
+        for (var k = 0; k < arguments.length && compactedSlots.length < NUM_SLOTS; k++) {
+            var legacyIdx = parseInt(arguments[k], 10);
+            if (!isNaN(legacyIdx) && legacyIdx >= 1) {
+                compactedSlots.push(legacyIdx);
+                var legacyName = (legacyIdx <= paramNames.length)
+                    ? sanitizeParamLabel(paramNames[legacyIdx - 1], legacyIdx)
+                    : ("Param " + legacyIdx);
+                compactedNames.push(legacyName);
+                compactedValues.push(0.0);
+            }
         }
     }
 
     isSyncing = true;
     for (var s = 0; s < NUM_SLOTS; s++) {
-        if (s < compacted.length) {
-            var pIdx = compacted[s];
-            slotToParam[s] = pIdx;
-            var rawName = (pIdx <= paramNames.length) ? paramNames[pIdx - 1] : ("Param " + pIdx);
-            updateSliderShortName(s, sanitizeParamLabel(rawName, pIdx));
+        if (s < compactedSlots.length) {
+            slotToParam[s] = compactedSlots[s];
+            updateSliderShortName(s, compactedNames[s]);
+            setSliderSilent(s, compactedValues[s]);
         } else {
             slotToParam[s] = -1;
             slotValues[s] = 0.0;
@@ -1116,7 +1255,14 @@ function setvalueof() {
     }
     isSyncing = false;
 
+    syncFavoriteButtonUI();
     updateDynamicLayout();
+
+    var mapped = countMappedSlots();
+    if (mapped > 0) {
+        setHint("Ready (" + mapped + "/" + NUM_SLOTS + ")");
+    }
+    scheduleVerifyRestoredPlugin();
 }
 
 function init() {
@@ -1125,6 +1271,28 @@ function init() {
     syncFavoriteButtonUI();
     updateDynamicLayout();
     scan_plugins();
+
+    // If vst~ already restored a hosted plugin from Ableton's saved Blob (e.g. Duplicate / Set load),
+    // sync its display name and query params + latency right away.
+    var restoredPlug = getHostedPluginFromVst();
+    if (restoredPlug) {
+        if (currentPluginName === "No Plugin Loaded") {
+            var cleanName = stripPluginExtension(extractBasename(restoredPlug));
+            if (cleanName) {
+                setPluginLabel(cleanName);
+                for (var i = 0; i < scannedPlugins.length; i++) {
+                    if (scannedPlugins[i].name.toLowerCase() === cleanName.toLowerCase()) {
+                        currentPluginPath = scannedPlugins[i].path;
+                        break;
+                    }
+                }
+                syncFavoriteButtonUI();
+            }
+        }
+        outlet(3, "params");
+        outlet(3, "get", -10);
+    }
+
     var mapped = countMappedSlots();
     if (mapped > 0) {
         setHint("Ready (" + mapped + "/" + NUM_SLOTS + ")");
@@ -1135,6 +1303,10 @@ function notifydeleted() {
     if (searchTask) {
         searchTask.cancel();
         searchTask = null;
+    }
+    if (verifyRestoreTask) {
+        verifyRestoreTask.cancel();
+        verifyRestoreTask = null;
     }
 }
 
@@ -1162,8 +1334,11 @@ if (typeof module !== "undefined" && module.exports) {
         clear_maps: clear_maps,
         getvalueof: getvalueof,
         setvalueof: setvalueof,
+        verifyRestoredPlugin: verifyRestoredPlugin,
         getWidthForMappedCount: getWidthForMappedCount,
         getLastDeviceWidth: function () { return lastDeviceWidth; },
+        getCurrentPluginName: function () { return currentPluginName; },
+        getCurrentPluginPath: function () { return currentPluginPath; },
         getScannedPlugins: function () { return scannedPlugins.slice(); },
         getDropdownEntries: function () { return dropdownEntries.slice(); },
         getFormatFilter: function () { return formatFilter; },

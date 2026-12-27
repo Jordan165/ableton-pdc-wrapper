@@ -858,8 +858,20 @@ def build_standalone_maxpat() -> dict[str, Any]:
             ["signal", "signal", "", "", "", "", "", ""],
             [30.0, 170.0, 395.0, 22.0],
             "vst_host",
+            extra={
+                "parameter_enable": 1,
+                "saved_attribute_attributes": {
+                    "valueof": {
+                        "parameter_invisible": 1,
+                        "parameter_longname": "Hosted Plugin",
+                        "parameter_shortname": "Hosted Plugin",
+                        "parameter_type": 3,
+                    }
+                },
+            },
         )
     )
+    parameters_map["obj-vst"] = ["Hosted Plugin", "Hosted Plugin", 0]
     boxes.append(_newobj("obj-audio-out", "plugout~", 2, 2, ["signal", "signal"], [30.0, 230.0, 55.0, 22.0], "audio_out"))
 
     boxes.append(_newobj("obj-thisdevice", "live.thisdevice", 1, 2, ["bang", "bang"], [150.0, 20.0, 90.0, 22.0], "live_thisdevice"))
@@ -959,8 +971,20 @@ def build_standalone_maxpat() -> dict[str, Any]:
             ["", "", ""],
             [770.0, 260.0, 200.0, 22.0],
             "pattr_map_state",
+            extra={
+                "parameter_enable": 1,
+                "saved_attribute_attributes": {
+                    "valueof": {
+                        "parameter_invisible": 1,
+                        "parameter_longname": "Map State",
+                        "parameter_shortname": "Map State",
+                        "parameter_type": 3,
+                    }
+                },
+            },
         )
     )
+    parameters_map["obj-pattr-map"] = ["Map State", "Map State", 0]
 
     # UI Action Messages & Routing Helpers
     boxes.append(_message("obj-msg-plug", "plug", [30.0, 110.0, 38.0, 22.0], "msg_plug"))
@@ -1106,6 +1130,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
     lines.append(_line("obj-vst", 7, "obj-route-plug", 0))
     lines.append(_line("obj-route-plug", 0, "obj-prep-plugged", 0))
     lines.append(_line("obj-prep-plugged", 0, "obj-js-mapper", 0))
+    lines.append(_line("obj-prep-plugged", 0, "obj-js-scanner", 0))
 
     # pdc_mapper.js -> vst~, UI labels, and dynamic setwidth via deferlow -> live.thisdevice
     lines.append(_line("obj-js-mapper", 0, "obj-vst", 0))

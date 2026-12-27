@@ -109,6 +109,20 @@ globalThis.Dict = class MockDict {
     export_json() {}
 };
 
+let mockHostedPlugName = "";
+const vstHostMessages = [];
+globalThis.patcher = {
+    getnamed(name) {
+        if (name === "vst_host") {
+            return {
+                message(...args) { vstHostMessages.push(args); },
+                getattr(attr) { return attr === "currentplug" ? mockHostedPlugName : ""; },
+            };
+        }
+        return null;
+    },
+};
+
 const scanner = require("./src/pdc_scanner.js");
 
 reg(101, { latency_in_ms: 12.0, is_active: 1, can_have_chains: 0 });
@@ -139,6 +153,37 @@ reg(1, {
 currentThisDeviceId = 203;
 scanner.init();
 assert.equal(scanner.getUpstreamLatencyMs(), 80.0, "Scanner must report 80.0 ms");
+assert.equal(scanner.getUniqueTransportName(), "pdc_tr_203", "Each instance must bind its own unique LOM device transport name");
+assert.equal(scanner.getHasHostedPlugin(), false, "Empty wrapper must start with hasHostedPlugin === false");
+assert.ok(
+    vstHostMessages.some((m) => m[0] === "bypass" && m[1] === 1),
+    "Empty wrapper must bypass vst~ so audio passes untouched"
+);
+assert.ok(
+    vstHostMessages.some((m) => m[0] === "transport" && m[1] === "pdc_tr_203"),
+    "vst~ must be bound to unique per-instance transport pdc_tr_203"
+);
+
+// Test 0: Empty wrapper MUST NOT drive [transport] or hijack another wrapper's transport!
+scannerOut[0].length = 0;
+scannerOut[1].length = 0;
+scannerOut[4].length = 0;
+scanner.host_state(1);
+scanner.host_ticks(2.0);
+assert.equal(scannerOut[0].length, 0, "Empty wrapper must NOT send play/stop/bang to [transport]");
+assert.equal(scannerOut[1].length, 0, "Empty wrapper must NOT seek [transport]");
+assert.equal(scannerOut[4].length, 0, "Empty wrapper must NOT schedule pre-roll delay");
+scanner.host_state(0);
+
+// Now load a hosted plugin -> unbypasses vst~ and activates isolated shifted transport!
+mockHostedPlugName = "Janggo.vst3";
+vstHostMessages.length = 0;
+scanner.plug_loaded("Janggo.vst3");
+assert.equal(scanner.getHasHostedPlugin(), true, "plug_loaded must mark wrapper active");
+assert.ok(
+    vstHostMessages.some((m) => m[0] === "bypass" && m[1] === 0),
+    "plug_loaded must unbypass vst~"
+);
 assert.ok(Math.abs(scanner.computeShiftedTicks(4800.0, 80.0, 120.0) - (4800.0 - 76.8)) < 1e-6);
 
 // Test A: Starting at Bar 1.1.1 (0.0 beats) with 80ms latency MUST hold local transport in pre-roll
@@ -217,14 +262,31 @@ assert.ok(
     "UI label must surface M4L Lock diagnostic if host blocks named transport"
 );
 
-// Test G: Spacebar toggle_live_play forwards Play/Stop to Live AND debounces multi-instance double-fire!
+// Test G1: Spacebar when plugin UI is CLOSED (Ableton handles Spacebar natively!)
+// Live toggles is_playing -> onLivePlayingChanged fires -> 55ms check MUST NOT double-toggle!
+liveApiCalls.length = 0;
+lom.get(1).is_playing = 0;
+scanner.onLivePlayingChanged();
+scanner.toggle_live_play();
+scanner.onSpaceCheck();
+assert.equal(liveApiCalls.length, 0, "When Live already reacted to Spacebar natively, wrapper MUST NOT double-toggle!");
+
+// Test G2: Spacebar when floating vst~ UI window SWALLOWS Spacebar (Live does NOT react for >150ms)
+const realGetTime = Date.prototype.getTime;
+let fakeNow = Date.now() + 500;
+Date.prototype.getTime = function () { return fakeNow; };
 liveApiCalls.length = 0;
 lom.get(1).is_playing = 0;
 scanner.toggle_live_play();
-assert.deepEqual(liveApiCalls[0], [1, "start_playing"], "Spacebar must start Ableton Live playback");
-// Immediate second call from a 2nd PDC_Wrapper instance within 150ms MUST be debounced!
+fakeNow += 60;
+scanner.onSpaceCheck();
+assert.deepEqual(liveApiCalls[0], [1, "start_playing"], "When floating vst~ UI swallows Spacebar, 55ms check must start Live");
+// Immediate second call from another instance within 250ms MUST be debounced via shared Dict!
+fakeNow += 10;
 scanner.toggle_live_play();
+scanner.onSpaceCheck();
 assert.equal(liveApiCalls.length, 1, "Multi-instance Spacebar debounce must prevent double-toggle");
+Date.prototype.getTime = realGetTime;
 
 scanner.hosted_latency(256);
 assert.deepEqual(scannerOut[3][scannerOut[3].length - 1], ["latency", 256]);
@@ -254,6 +316,10 @@ function ensureBox(name) {
     return boxState[name];
 }
 
+let notifyClientsCount = 0;
+globalThis.notifyclients = () => { notifyClientsCount++; };
+let mapperMockVstCurrentPlug = "";
+
 globalThis.patcher = {
     getnamed(name) {
         const st = ensureBox(name);
@@ -265,6 +331,10 @@ globalThis.patcher = {
                 else if (cmd === "presentation_rect") st.presentation_rect = args;
                 else if (cmd === "clear") st.items = [];
                 else if (cmd === "append") st.items.push(args.join(" "));
+            },
+            getattr(attr) {
+                if (name === "vst_host" && attr === "currentplug") return mapperMockVstCurrentPlug;
+                return "";
             },
         };
     },
@@ -482,4 +552,49 @@ for (let i = 1; i <= 24; i++) {
     assert.equal(boxState[`map_slider_${i}`].shortname, `Map ${i}`, `Clear must reset Map ${i} label`);
 }
 
-console.log("PASS: All standalone dropdown, dropfile, 24-fader dynamic UI, compaction, width, and scanner tests passed!");
+// Test Duplicate (Cmd+D) / Pattr JSON state round-trip
+assert.ok(notifyClientsCount > 0, "State mutations must notify pattr via notifyclients()");
+mapper.set_map_mode(1);
+mapper.select_plugin(1); // loads ShaperBox 3 [VST3]
+mapper.param_name("Mix");
+mapper.param_name("Drive");
+mapper.vst_param(1, 0.42);
+mapper.vst_param(2, 0.88);
+const savedBlob = mapper.getvalueof();
+assert.equal(typeof savedBlob, "string", "getvalueof must return JSON string for pattr Blob");
+
+// Simulate fresh duplicated instance receiving pattr setvalueof()
+mapper.clear_maps();
+assert.equal(mapper.getLastDeviceWidth(), 156);
+mapper.set_map_mode(0);
+mapper.setvalueof(savedBlob);
+
+assert.equal(mapper.getCurrentPluginName(), "ShaperBox 3", "Duplicate must restore plugin display name");
+assert.equal(mapper.getCurrentPluginPath(), "/Library/Audio/Plug-Ins/VST3/Cableguys/ShaperBox 3.vst3");
+assert.equal(mapper.getSlotToParam()[0], 1);
+assert.equal(mapper.getSlotToParam()[1], 2);
+assert.equal(boxState["map_slider_1"].shortname, "Mix");
+assert.equal(boxState["map_slider_2"].shortname, "Drive");
+assert.equal(boxState["map_slider_1"].value, 0.42);
+assert.equal(boxState["map_slider_2"].value, 0.88);
+assert.equal(boxState["map_slider_1"].hidden, 0, "Restored mapped sliders must be visible immediately");
+assert.equal(boxState["map_slider_2"].hidden, 0);
+assert.equal(mapper.getLastDeviceWidth(), 298, "Duplicate must expand width automatically to fit restored mappings");
+
+// Case 1: vst~ Blob ALREADY restored hosted plugin -> verifyRestoredPlugin MUST NOT overwrite preset with `plug`!
+mapperMockVstCurrentPlug = "ShaperBox 3";
+mapperOut[3].length = 0;
+mapper.verifyRestoredPlugin();
+assert.ok(!mapperOut[3].some((m) => m[0] === "plug"), "Must NOT re-send plug when vst~ Blob already restored plugin");
+assert.ok(mapperOut[3].some((m) => m[0] === "params"), "Must query params after Blob restore");
+
+// Case 2: vst~ Blob was empty -> fallback loads saved pluginPath and re-applies slider values!
+mapperMockVstCurrentPlug = "";
+mapperOut[3].length = 0;
+mapperOut[0].length = 0;
+mapper.verifyRestoredPlugin();
+assert.deepEqual(mapperOut[3][0], ["plug", "/Library/Audio/Plug-Ins/VST3/Cableguys/ShaperBox 3.vst3"]);
+assert.deepEqual(mapperOut[0][0], [1, 0.42]);
+assert.deepEqual(mapperOut[0][1], [2, 0.88]);
+
+console.log("PASS: All standalone dropdown, dropfile, 24-fader dynamic UI, compaction, width, Duplicate persistence, isolated transport, and Spacebar tests passed!");

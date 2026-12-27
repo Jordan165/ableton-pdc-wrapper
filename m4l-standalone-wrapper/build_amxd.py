@@ -190,12 +190,25 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
     # Verify M4L device-local named transport uses `---` prefix and `@clocksource internal`
     transport_box = box_by_id.get("obj-transport")
     vst_box = box_by_id.get("obj-vst")
+    pattr_box = box_by_id.get("obj-pattr-map")
     if not transport_box or "@name ---pdc_transport" not in transport_box.get("text", "") or "@clocksource internal" not in transport_box.get("text", ""):
         errors.append("obj-transport must declare '@name ---pdc_transport @clocksource internal'.")
     if not vst_box or "@transport ---pdc_transport" not in vst_box.get("text", ""):
         errors.append("obj-vst must declare '@transport ---pdc_transport'.")
     if not vst_box or "@floateditorwindow 1" not in vst_box.get("text", ""):
         errors.append("obj-vst must declare '@floateditorwindow 1' so clicking Ableton never hides the plugin UI.")
+
+    # Verify Blob persistence (`parameter_enable: 1`, `parameter_type: 3`, `parameter_invisible: 1`)
+    # so Ableton Live preserves hosted plugin + preset + mappings on Cmd+D Duplicate & Save/Load
+    for persist_id, persist_box in (("obj-vst", vst_box), ("obj-pattr-map", pattr_box)):
+        if not persist_box or persist_box.get("parameter_enable") != 1:
+            errors.append(f"{persist_id} must set parameter_enable == 1 for Ableton Duplicate/Save persistence.")
+        else:
+            val_of = persist_box.get("saved_attribute_attributes", {}).get("valueof", {})
+            if val_of.get("parameter_type") != 3 or val_of.get("parameter_invisible") != 1:
+                errors.append(
+                    f"{persist_id} must set parameter_type == 3 (Blob) and parameter_invisible == 1 (Stored Only)."
+                )
 
     # --- Check 3: Zero bounding-box overlaps across all interactive controls ---
     for i in range(len(interactive_rects)):
@@ -248,6 +261,9 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
         if cord in seen_cords:
             errors.append(f"Patchline check failed: duplicate cord {cord}.")
         seen_cords.add(cord)
+
+    if ("obj-prep-plugged", 0, "obj-js-scanner", 0) not in seen_cords:
+        errors.append("Missing required cord ('obj-prep-plugged', 0) -> ('obj-js-scanner', 0) for plug_loaded activation.")
 
     return errors
 
