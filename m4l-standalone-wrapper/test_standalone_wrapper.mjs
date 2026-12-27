@@ -139,8 +139,26 @@ reg(202, { latency_in_ms: 5.0, is_active: 1, can_have_chains: 0 });
 reg(203, { latency_in_ms: 0.0, is_active: 1, can_have_chains: 0 });
 reg(200, { group_track: ["id", 0], devices: idList(201, 202, 203), mixer_device: [] });
 
+// Add 10 unrelated tracks (40 unrelated devices) to prove track-scoped observers ignore unrelated tracks!
+const extraTrackIds = [];
+for (let ut = 0; ut < 10; ut++) {
+    const tBase = 1000 + ut * 10;
+    const dIds = [];
+    for (let d = 1; d <= 4; d++) {
+        reg(tBase + d, { latency_in_ms: 15.0, is_active: 1, can_have_chains: 0 });
+        dIds.push(tBase + d);
+    }
+    reg(tBase, { group_track: ["id", 0], devices: idList(...dIds), mixer_device: [] });
+    extraTrackIds.push(tBase);
+}
+// Regular track 300 with 1 upstream device (301) + wrapper (302) + 1 downstream device (303)
+reg(301, { latency_in_ms: 25.0, is_active: 1, can_have_chains: 0 });
+reg(302, { latency_in_ms: 0.0, is_active: 1, can_have_chains: 0 });
+reg(303, { latency_in_ms: 40.0, is_active: 1, can_have_chains: 0 });
+reg(300, { group_track: ["id", 0], devices: idList(301, 302, 303), mixer_device: [] });
+
 reg(1, {
-    tracks: idList(200, 100),
+    tracks: idList(200, 100, 300, ...extraTrackIds),
     return_tracks: [],
     master_track: ["id", 0],
     tempo: 120.0,
@@ -150,9 +168,23 @@ reg(1, {
     is_playing: 0,
 });
 
+// Verify regular track 300 attaches ONLY minimal scoped observers (<= 10, NOT 70+!)
+currentThisDeviceId = 302;
+scanner.init();
+assert.equal(scanner.getUpstreamLatencyMs(), 25.0, "Regular track must compute exact 25.0 ms upstream latency");
+assert.ok(
+    scanner.getObserverCount() <= 10,
+    `Regular track must attach <= 10 scoped observers (got ${scanner.getObserverCount()}), ignoring 10 unrelated tracks & downstream devices`
+);
+
+// Switch back to Group Track 200 wrapper (203) -> must still compute exact 80.0ms AND ignore the 10 unrelated tracks!
 currentThisDeviceId = 203;
 scanner.init();
 assert.equal(scanner.getUpstreamLatencyMs(), 80.0, "Scanner must report 80.0 ms");
+assert.ok(
+    scanner.getObserverCount() <= 22,
+    `Group track must observe ONLY itself + child track 100 (got ${scanner.getObserverCount()}), ignoring 10 unrelated tracks`
+);
 assert.equal(scanner.getUniqueTransportName(), "pdc_tr_203", "Each instance must bind its own unique LOM device transport name");
 assert.equal(scanner.getHasHostedPlugin(), false, "Empty wrapper must start with hasHostedPlugin === false");
 assert.ok(
@@ -207,11 +239,16 @@ assert.equal(scanner.getTransportState().localTransportRunning, 1);
 assert.deepEqual(scannerOut[1][scannerOut[1].length - 1], [0.0]);
 assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], [1]);
 
-// Test B: Post-start 250ms grace window prevents Beat 1 double-seek glitch; after grace, drift > 15 ticks corrects!
+// Test B: Post-start 250ms grace window prevents Beat 1 double-seek glitch;
+// 2Hz local_ticks poll fires once then suppresses rapid back-to-back bangs; after grace, drift > 15 ticks corrects!
 scannerOut[0].length = 0;
 scannerOut[1].length = 0;
 scanner.host_ticks(4.0);
-assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], ["bang"], "Must poll local transport outlet 7");
+assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], ["bang"], "Must poll local transport outlet 7 on first check");
+const bangCountAfterFirst = scannerOut[0].length;
+scanner.host_ticks(4.05);
+assert.equal(scannerOut[0].length, bangCountAfterFirst, "2Hz drift poll must throttle rapid back-to-back [transport] bangs");
+scanner.host_ticks(4.0);
 scanner.local_ticks(1868.2);
 assert.equal(scannerOut[1].length, 0, "Grace window must suppress Beat 1 double-seek glitch");
 scanner.clearGraceForTest();
@@ -320,6 +357,7 @@ let notifyClientsCount = 0;
 globalThis.notifyclients = () => { notifyClientsCount++; };
 let mapperMockVstCurrentPlug = "";
 
+let dropdownClearCount = 0;
 globalThis.patcher = {
     getnamed(name) {
         const st = ensureBox(name);
@@ -329,8 +367,10 @@ globalThis.patcher = {
                 else if (cmd === "_parameter_shortname") st.shortname = args[0];
                 else if (cmd === "set") st.value = args[0];
                 else if (cmd === "presentation_rect") st.presentation_rect = args;
-                else if (cmd === "clear") st.items = [];
-                else if (cmd === "append") st.items.push(args.join(" "));
+                else if (cmd === "clear") {
+                    st.items = [];
+                    if (name === "plugin_dropdown") dropdownClearCount++;
+                } else if (cmd === "append") st.items.push(args.join(" "));
             },
             getattr(attr) {
                 if (name === "vst_host" && attr === "currentplug") return mapperMockVstCurrentPlug;
@@ -355,8 +395,10 @@ const mockFs = {
         { filename: "ValhallaVintageVerb.component", filetype: "fold" },
     ],
 };
+let folderOpenCount = 0;
 globalThis.Folder = class MockFolder {
     constructor(dirPath) {
+        folderOpenCount++;
         const clean = String(dirPath).replace(/\/+$/, "");
         this.pathname = clean + "/";
         this._entries = mockFs[clean] ? mockFs[clean].slice() : [];
@@ -369,7 +411,7 @@ globalThis.Folder = class MockFolder {
     close() {}
 };
 
-// Mock shared Max Dict for Favorites/Recents/Format persistence
+// Mock shared Max Dict for Favorites/Recents/Format persistence & shared plugin catalog cache
 const mockDictStore = {};
 globalThis.Dict = class MockDict {
     constructor(name) {
@@ -386,6 +428,16 @@ globalThis.Dict = class MockDict {
 
 const mapper = require("./src/pdc_mapper.js");
 mapper.init();
+assert.ok(folderOpenCount > 0, "First instance must scan disk once and populate shared RAM catalog");
+
+// Subsequent instance loading via loadOrScanPlugins() MUST hit shared RAM Dict with ZERO disk scans!
+const scansAfterFirst = folderOpenCount;
+mapper.loadOrScanPlugins();
+assert.equal(folderOpenCount, scansAfterFirst, "Instances #2+ must use shared RAM catalog with 0 disk Folder scans");
+
+// Manual Rescan (`↻` button) MUST force a fresh disk scan
+mapper.scan_plugins();
+assert.ok(folderOpenCount > scansAfterFirst, "Manual scan_plugins() must rescan disk when requested");
 
 // Verify dropdown auto-populated on init (sorted, recursive subfolder found, self-wrapper excluded)
 const scanned = mapper.getScannedPlugins();
@@ -597,4 +649,21 @@ assert.deepEqual(mapperOut[3][0], ["plug", "/Library/Audio/Plug-Ins/VST3/Cablegu
 assert.deepEqual(mapperOut[0][0], [1, 0.42]);
 assert.deepEqual(mapperOut[0][1], [2, 0.88]);
 
-console.log("PASS: All standalone dropdown, dropfile, 24-fader dynamic UI, compaction, width, Duplicate persistence, isolated transport, and Spacebar tests passed!");
+// Case 3: Performance regression guard — plug_loaded right after select_plugin must NOT rebuild umenu twice,
+// and rapid continuous slider automation must debounce notifyclients() instead of serializing JSON on every tick!
+mapper.select_plugin(1);
+const clearsAfterSelect = dropdownClearCount;
+mapper.plug_loaded("ShaperBox", "3.vst3");
+assert.equal(dropdownClearCount, clearsAfterSelect, "plug_loaded for same plugin must NOT rebuild full umenu a second time");
+
+const notifyBeforeAutomation = notifyClientsCount;
+for (let step = 0; step < 5; step++) {
+    mapper.slider(0, 0.1 * (step + 1));
+}
+assert.equal(
+    notifyClientsCount,
+    notifyBeforeAutomation,
+    "Rapid slider automation must debounce notifyclients() instead of running JSON.stringify synchronously on every tick"
+);
+
+console.log("PASS: All standalone v1.3.3 multi-instance performance, scoped observer, RAM cache, Duplicate persistence, isolated transport, and Spacebar tests passed!");

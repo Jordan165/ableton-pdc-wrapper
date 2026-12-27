@@ -35,7 +35,10 @@ var DEVICE_HEIGHT = 169;
 var MAX_SCAN_DEPTH = 2;
 var MAX_RECENTS = 8;
 var SEARCH_DEBOUNCE_MS = 25;
+var NOTIFY_DEBOUNCE_MS = 250;
+var DEFER_MENU_THRESHOLD = 80;
 var SHARED_DICT_NAME = "pdc_wrapper_shared_prefs";
+var CATALOG_DICT_NAME = "pdc_wrapper_plugin_catalog";
 
 // Width lookup by active column count: 0->156, 1->298, 2->430, 3->562, 4->694, 5->826
 var WIDTH_BY_COLS = [156, 298, 430, 562, 694, 826];
@@ -46,10 +49,13 @@ var uiWindowOpen = false;
 var currentPluginName = "No Plugin Loaded";
 var currentPluginPath = "";
 var lastDeviceWidth = 156;
+var lastSentWidth = -1;
 
 // Smart Plugin Browser state
 var scannedPlugins = [];       // Full discovered catalog
 var dropdownEntries = [null];  // 1-to-1 lookup from umenu index -> plugin entry (or null)
+var lastDropdownFingerprint = "";
+var lastFirstMatch = null;
 var searchQuery = "";
 var formatFilter = "ALL";      // "ALL" | "VST3" | "AU" | "VST"
 var favoritePaths = [];
@@ -57,7 +63,12 @@ var recentPaths = [];
 var pendingEnterLoad = false;
 var searchTask = null;
 var verifyRestoreTask = null;
+var notifyTask = null;
+var deferredPopulateTask = null;
 var sharedPrefsDict = null;
+var sharedCatalogDict = null;
+var boxCache = {};
+var lastHiddenState = {};
 
 // 1-based parameter name cache populated by vst~ `params` dump (outlet 2)
 var paramNames = [];
@@ -90,11 +101,18 @@ function getPatcherRef() {
 }
 
 function getNamedBox(name) {
+    if (boxCache[name]) {
+        return boxCache[name];
+    }
     var p = getPatcherRef();
     if (!p || typeof p.getnamed !== "function") {
         return null;
     }
-    return p.getnamed(name);
+    var box = p.getnamed(name);
+    if (box) {
+        boxCache[name] = box;
+    }
+    return box;
 }
 
 function sendBoxMsg(varname) {
@@ -113,7 +131,19 @@ function sendBoxMsg(varname) {
     }
 }
 
+function setBoxHidden(varname, hiddenVal) {
+    var next = hiddenVal ? 1 : 0;
+    if (lastHiddenState[varname] === next) {
+        return;
+    }
+    lastHiddenState[varname] = next;
+    sendBoxMsg(varname, "hidden", next);
+}
+
 function notifyStateChanged() {
+    if (notifyTask) {
+        notifyTask.cancel();
+    }
     if (typeof notifyclients === "function") {
         try {
             notifyclients();
@@ -121,6 +151,18 @@ function notifyStateChanged() {
             // Ignore in headless test environments
         }
     }
+}
+
+function notifyStateChangedDebounced() {
+    if (typeof Task === "undefined") {
+        notifyStateChanged();
+        return;
+    }
+    if (!notifyTask) {
+        notifyTask = new Task(notifyStateChanged, this);
+    }
+    notifyTask.cancel();
+    notifyTask.schedule(NOTIFY_DEBOUNCE_MS);
 }
 
 function getHostedPluginFromVst() {
@@ -220,14 +262,17 @@ function updateDynamicLayout() {
 
     for (var i = 0; i < NUM_SLOTS; i++) {
         var isMapped = (slotToParam[i] >= 1);
-        sendBoxMsg("map_slider_" + (i + 1), "hidden", isMapped ? 0 : 1);
-        sendBoxMsg("map_del_" + (i + 1), "hidden", (isMapped && mapMode) ? 0 : 1);
+        setBoxHidden("map_slider_" + (i + 1), isMapped ? 0 : 1);
+        setBoxHidden("map_del_" + (i + 1), (isMapped && mapMode) ? 0 : 1);
     }
 
-    sendBoxMsg("vertical_divider", "hidden", activeCols > 0 ? 0 : 1);
-    sendBoxMsg("bg_panel", "presentation_rect", 0, 0, targetWidth, DEVICE_HEIGHT);
+    setBoxHidden("vertical_divider", activeCols > 0 ? 0 : 1);
     lastDeviceWidth = targetWidth;
-    outlet(4, "setwidth", targetWidth);
+    if (targetWidth !== lastSentWidth) {
+        lastSentWidth = targetWidth;
+        sendBoxMsg("bg_panel", "presentation_rect", 0, 0, targetWidth, DEVICE_HEIGHT);
+        outlet(4, "setwidth", targetWidth);
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -557,6 +602,58 @@ function getSearchTokens(query) {
     return trimmed.split(/\s+/);
 }
 
+function getCatalogDict() {
+    if (sharedCatalogDict) {
+        return sharedCatalogDict;
+    }
+    if (typeof Dict === "undefined") {
+        return null;
+    }
+    try {
+        sharedCatalogDict = new Dict(CATALOG_DICT_NAME);
+        return sharedCatalogDict;
+    } catch (e) {
+        return null;
+    }
+}
+
+function loadPluginsFromSharedCache() {
+    var d = getCatalogDict();
+    if (!d) {
+        return null;
+    }
+    try {
+        if (!d.contains("catalog_json")) {
+            return null;
+        }
+        var raw = d.get("catalog_json");
+        if (typeof raw !== "string" || raw.charAt(0) !== "[") {
+            return null;
+        }
+        var parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function savePluginsToSharedCache(list) {
+    var d = getCatalogDict();
+    if (!d) {
+        return;
+    }
+    try {
+        d.set("catalog_json", JSON.stringify(list));
+    } catch (e) {
+        // Ignore Dict serialization errors
+    }
+}
+
+function computeDropdownFingerprint() {
+    return formatFilter + "|" + searchQuery + "|" + scannedPlugins.length
+        + "|" + favoritePaths.join(",") + "|" + recentPaths.join(",");
+}
+
 /**
  * Rebuilds `plugin_dropdown` umenu with:
  *   1. Header placeholder showing live match count & format
@@ -564,9 +661,16 @@ function getSearchTokens(query) {
  *   3. ↺ Recents (excluding Favorites) matching current format & search
  *   4. Visual separator (when pinned items exist above remaining catalog)
  *   5. Filtered alphabetical catalog (no duplicate entries)
+ * Skips redundant full umenu rebuilds when inputs haven't changed (e.g. loadPluginByPath -> plug_loaded).
  * Returns the first matching plugin entry (for Enter-to-load).
  */
-function populateDropdownMenu() {
+function populateDropdownMenu(forceRebuild) {
+    var fingerprint = computeDropdownFingerprint();
+    if (!forceRebuild && fingerprint === lastDropdownFingerprint && dropdownEntries.length > 0) {
+        return lastFirstMatch;
+    }
+    lastDropdownFingerprint = fingerprint;
+
     var tokens = getSearchTokens(searchQuery);
     var isSearching = tokens.length > 0;
 
@@ -671,13 +775,28 @@ function populateDropdownMenu() {
     }
 
     sendBoxMsg("plugin_dropdown", "set", 0);
+    lastFirstMatch = firstMatch;
     return firstMatch;
 }
 
-/**
- * Scans system VST3 / AU / VST directories and refreshes `plugin_dropdown`.
- */
-function scan_plugins() {
+function runDeferredPopulateMenu() {
+    populateDropdownMenu(true);
+}
+
+function scheduleDeferredPopulateMenu() {
+    if (typeof Task === "undefined") {
+        populateDropdownMenu(true);
+        return;
+    }
+    if (!deferredPopulateTask) {
+        deferredPopulateTask = new Task(runDeferredPopulateMenu, this);
+    }
+    deferredPopulateTask.cancel();
+    // Stagger 35..215ms so opening a set with 15+ wrappers never freezes Live's UI on one frame
+    deferredPopulateTask.schedule(35 + Math.floor(Math.random() * 180));
+}
+
+function performDiskPluginScan() {
     var results = [];
     var seenKeys = {};
     var dirs = getDefaultPluginDirectories();
@@ -695,7 +814,47 @@ function scan_plugins() {
     });
 
     scannedPlugins = results;
-    populateDropdownMenu();
+    savePluginsToSharedCache(results);
+}
+
+/**
+ * Called by `init()`: loads the plugin catalog instantaneously from the shared in-memory
+ * Max Dict if another PDC_Wrapper already scanned disk in this Ableton session, avoiding
+ * N redundant recursive filesystem scans when opening large projects or duplicating.
+ */
+function loadOrScanPlugins() {
+    var cached = loadPluginsFromSharedCache();
+    if (cached !== null) {
+        scannedPlugins = cached;
+    } else {
+        performDiskPluginScan();
+    }
+
+    if (scannedPlugins.length > DEFER_MENU_THRESHOLD) {
+        // Show instant count header while staggering full umenu append across instances
+        sendBoxMsg("plugin_dropdown", "clear");
+        sendBoxMsg("plugin_dropdown", "append", "Select Plugin (" + scannedPlugins.length + ")...");
+        sendBoxMsg("plugin_dropdown", "set", 0);
+        lastDropdownFingerprint = "";
+        scheduleDeferredPopulateMenu();
+    } else {
+        populateDropdownMenu(true);
+    }
+
+    if (scannedPlugins.length > 0) {
+        setHint("Found " + scannedPlugins.length + " plugins");
+    } else {
+        setHint("Ready (use Load or Drop)");
+    }
+}
+
+/**
+ * Manual `↻` Rescan button handler: always performs a fresh recursive disk scan,
+ * updates the shared RAM catalog for all instances, and rebuilds `plugin_dropdown`.
+ */
+function scan_plugins() {
+    performDiskPluginScan();
+    populateDropdownMenu(true);
 
     if (scannedPlugins.length > 0) {
         setHint("Found " + scannedPlugins.length + " plugins");
@@ -1056,7 +1215,7 @@ function slider(slotIndex, value) {
     isSyncing = true;
     outlet(0, hostedParamIdx, clamped);
     isSyncing = false;
-    notifyStateChanged();
+    notifyStateChangedDebounced();
 }
 
 function dial(slotIndex, value) {
@@ -1270,7 +1429,7 @@ function init() {
     syncFormatButtonUI();
     syncFavoriteButtonUI();
     updateDynamicLayout();
-    scan_plugins();
+    loadOrScanPlugins();
 
     // If vst~ already restored a hosted plugin from Ableton's saved Blob (e.g. Duplicate / Set load),
     // sync its display name and query params + latency right away.
@@ -1308,6 +1467,18 @@ function notifydeleted() {
         verifyRestoreTask.cancel();
         verifyRestoreTask = null;
     }
+    if (notifyTask) {
+        notifyTask.cancel();
+        notifyTask = null;
+    }
+    if (deferredPopulateTask) {
+        deferredPopulateTask.cancel();
+        deferredPopulateTask = null;
+    }
+    boxCache = {};
+    lastHiddenState = {};
+    lastSentWidth = -1;
+    lastDropdownFingerprint = "";
 }
 
 if (typeof module !== "undefined" && module.exports) {
@@ -1317,6 +1488,7 @@ if (typeof module !== "undefined" && module.exports) {
         init: init,
         notifydeleted: notifydeleted,
         scan_plugins: scan_plugins,
+        loadOrScanPlugins: loadOrScanPlugins,
         select_plugin: select_plugin,
         drop_plugin: drop_plugin,
         search_key: search_key,

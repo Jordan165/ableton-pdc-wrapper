@@ -906,7 +906,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
     )
     boxes.append(_newobj("obj-chg-state", "change", 1, 3, ["", "int", "int"], [360.0, 50.0, 50.0, 22.0], "change_host_state"))
     boxes.append(_newobj("obj-chg-tsig", "zl.change", 2, 2, ["", ""], [480.0, 50.0, 62.0, 22.0], "change_host_tsig"))
-    boxes.append(_newobj("obj-slim-ticks", "speedlim 30", 2, 1, [""], [610.0, 50.0, 82.0, 22.0], "speedlim_host_ticks"))
+    boxes.append(_newobj("obj-slim-ticks", "speedlim 50", 2, 1, [""], [610.0, 50.0, 82.0, 22.0], "speedlim_host_ticks"))
 
     boxes.append(_newobj("obj-prep-state", "prepend host_state", 1, 1, [""], [360.0, 82.0, 110.0, 22.0], "prep_host_state"))
     boxes.append(_newobj("obj-prep-timesig", "prepend host_timesig", 1, 1, [""], [480.0, 82.0, 120.0, 22.0], "prep_host_timesig"))

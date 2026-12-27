@@ -5213,7 +5213,7 @@
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "speedlim 30",
+                    "text": "speedlim 50",
                     "varname": "speedlim_host_ticks"
                 }
             },
