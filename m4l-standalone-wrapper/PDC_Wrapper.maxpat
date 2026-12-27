@@ -4513,11 +4513,11 @@
                     "patching_rect": [
                         30.0,
                         170.0,
-                        275.0,
+                        290.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "vst~ 2 2 @autosave 1 @transport #0_pdc_transport",
+                    "text": "vst~ 2 2 @autosave 1 @transport ---pdc_transport",
                     "varname": "vst_host"
                 }
             },
@@ -4750,7 +4750,7 @@
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "speedlim 100",
+                    "text": "speedlim 30",
                     "varname": "speedlim_host_ticks"
                 }
             },
@@ -4816,6 +4816,26 @@
             },
             {
                 "box": {
+                    "id": "obj-prep-local-ticks",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        500.0,
+                        170.0,
+                        114.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "prepend local_ticks",
+                    "varname": "prep_local_ticks"
+                }
+            },
+            {
+                "box": {
                     "id": "obj-transport",
                     "maxclass": "newobj",
                     "numinlets": 2,
@@ -4834,11 +4854,11 @@
                     "patching_rect": [
                         360.0,
                         230.0,
-                        195.0,
+                        305.0,
                         22.0
                     ],
                     "presentation": 0,
-                    "text": "transport @name #0_pdc_transport",
+                    "text": "transport @name ---pdc_transport @clocksource internal",
                     "varname": "local_pdc_transport"
                 }
             },
@@ -6356,6 +6376,30 @@
                     "destination": [
                         "obj-transport",
                         1
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-transport",
+                        7
+                    ],
+                    "destination": [
+                        "obj-prep-local-ticks",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-local-ticks",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-scanner",
+                        0
                     ]
                 }
             },

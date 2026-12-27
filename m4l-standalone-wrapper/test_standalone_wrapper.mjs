@@ -45,11 +45,28 @@ globalThis.post = () => {};
 globalThis.outlet = (idx, ...args) => {
     scannerOut[idx].push(args);
 };
+const scheduledTasks = [];
 globalThis.Task = class {
-    constructor() { this.interval = 0; }
-    schedule() {}
-    repeat() {}
-    cancel() {}
+    constructor(fn, ctx) {
+        this.fn = fn;
+        this.ctx = ctx;
+        this.interval = 0;
+        this.scheduledDelay = null;
+        this.active = false;
+        scheduledTasks.push(this);
+    }
+    schedule(ms) {
+        this.scheduledDelay = ms;
+        this.active = true;
+    }
+    repeat() { this.active = true; }
+    cancel() { this.active = false; }
+    fire() {
+        if (this.active) {
+            this.active = false;
+            this.fn.call(this.ctx);
+        }
+    }
 };
 globalThis.LiveAPI = class {
     constructor(cb, path) {
@@ -94,12 +111,73 @@ reg(1, {
     tempo: 120.0,
     signature_numerator: 4,
     signature_denominator: 4,
+    current_song_time: 0.0,
 });
 
 currentThisDeviceId = 203;
 scanner.init();
-assert.equal(scanner.getUpstreamLatencyMs(), 80.0, "Scanner must still report 80.0 ms");
+assert.equal(scanner.getUpstreamLatencyMs(), 80.0, "Scanner must report 80.0 ms");
 assert.ok(Math.abs(scanner.computeShiftedTicks(4800.0, 80.0, 120.0) - (4800.0 - 76.8)) < 1e-6);
+
+// Test A: Starting at Bar 1.1.1 (0.0 beats) with 80ms latency MUST hold local transport in pre-roll!
+scannerOut[0].length = 0;
+scannerOut[1].length = 0;
+scanner.host_state(1);
+assert.equal(scanner.getTransportState().inPreroll, true, "Bar 1.1.1 start must enter pre-roll hold");
+assert.equal(scanner.getTransportState().localTransportRunning, 0, "Local transport must NOT start early at t=0");
+assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], [0], "Must send 0 (stopped) during pre-roll");
+assert.deepEqual(scannerOut[1][scannerOut[1].length - 1], [0.0], "Must hold position at 0.0 during pre-roll");
+
+// When pre-roll fires at t=80ms, local transport starts at 0.0 (exact beat 1.1.1 alignment!)
+scannerOut[0].length = 0;
+scannerOut[1].length = 0;
+scanner.onPrerollRelease();
+assert.equal(scanner.getTransportState().inPreroll, false);
+assert.equal(scanner.getTransportState().localTransportRunning, 1);
+assert.deepEqual(scannerOut[1][scannerOut[1].length - 1], [0.0]);
+assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], [1]);
+
+// Test B: Closed-loop drift check during playback (host at 4.0 beats = 1920 ticks, target = 1843.2)
+scannerOut[0].length = 0;
+scannerOut[1].length = 0;
+scanner.host_ticks(4.0);
+assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], ["bang"], "Must poll local transport outlet 7");
+// If local transport drifted by +25 ticks (1868.2), closed-loop corrects back to 1843.2
+scanner.local_ticks(1868.2);
+assert.ok(Math.abs(scannerOut[1][scannerOut[1].length - 1][0] - (1920.0 - 76.8)) < 1e-6, "Must correct drift > 6 ticks");
+
+// Test C: Loop wrap (from 4.0 beats -> 0.0 beats) enters smooth loop-tail instead of cutting off early!
+scannerOut[0].length = 0;
+scannerOut[1].length = 0;
+scanner.host_ticks(0.0);
+assert.equal(scanner.getTransportState().inLoopTail, true, "Backward jump must preserve loop tail");
+assert.equal(scannerOut[1].length, 0, "Must NOT snap to 0 immediately during loop tail");
+scanner.onLoopTailRelease();
+assert.equal(scanner.getTransportState().inLoopTail, false);
+assert.deepEqual(scannerOut[1][scannerOut[1].length - 1], [0.0], "Loop tail release must snap cleanly to loop start");
+
+// Test D: Starting at Bar 5.1.1 (16.0 beats = 7680 ticks >= 76.8) starts immediately at 7603.2
+scanner.host_state(0);
+lom.get(1).current_song_time = 16.0;
+scannerOut[0].length = 0;
+scannerOut[1].length = 0;
+scanner.host_state(1);
+assert.equal(scanner.getTransportState().inPreroll, false);
+assert.equal(scanner.getTransportState().localTransportRunning, 1);
+assert.ok(Math.abs(scannerOut[1][scannerOut[1].length - 1][0] - (7680.0 - 76.8)) < 1e-6);
+assert.deepEqual(scannerOut[0][scannerOut[0].length - 1], [1]);
+
+// Test E: M4L clock-lock detection (if host forces local_ticks == hostTicks 5 times in a row)
+scanner.host_ticks(20.0); // 9600 ticks, target = 9523.2
+for (let i = 0; i < 5; i++) {
+    scanner.local_ticks(9600.0);
+}
+assert.equal(scanner.getTransportState().clockLockedWarning, true, "Must detect if M4L locks named transport");
+assert.ok(
+    scannerOut[2][scannerOut[2].length - 1][1].includes("M4L Lock"),
+    "UI label must surface M4L Lock diagnostic if host blocks named transport"
+);
+
 scanner.hosted_latency(256);
 assert.deepEqual(scannerOut[3][scannerOut[3].length - 1], ["latency", 256]);
 scanner.notifydeleted();

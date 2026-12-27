@@ -673,11 +673,11 @@ def build_standalone_maxpat() -> dict[str, Any]:
     boxes.append(
         _newobj(
             "obj-vst",
-            "vst~ 2 2 @autosave 1 @transport #0_pdc_transport",
+            "vst~ 2 2 @autosave 1 @transport ---pdc_transport",
             2,
             8,
             ["signal", "signal", "", "", "", "", "", ""],
-            [30.0, 170.0, 275.0, 22.0],
+            [30.0, 170.0, 290.0, 22.0],
             "vst_host",
         )
     )
@@ -692,7 +692,7 @@ def build_standalone_maxpat() -> dict[str, Any]:
     boxes.append(_message("obj-msg-open-ui", "open", [80.0, 110.0, 40.0, 22.0], "msg_open_ui"))
     boxes.append(_newobj("obj-defer-open", "deferlow", 1, 1, [""], [80.0, 140.0, 60.0, 22.0], "defer_open_ui"))
 
-    # Throttled plugsync~ -> pdc_scanner.js (eliminates 500Hz+ main UI thread flooding!)
+    # Throttled plugsync~ -> pdc_scanner.js (~33Hz ticks, zero UI thread flooding)
     boxes.append(
         _newobj(
             "obj-plugsync",
@@ -706,19 +706,20 @@ def build_standalone_maxpat() -> dict[str, Any]:
     )
     boxes.append(_newobj("obj-chg-state", "change", 1, 3, ["", "int", "int"], [360.0, 50.0, 50.0, 22.0], "change_host_state"))
     boxes.append(_newobj("obj-chg-tsig", "zl.change", 2, 2, ["", ""], [480.0, 50.0, 62.0, 22.0], "change_host_tsig"))
-    boxes.append(_newobj("obj-slim-ticks", "speedlim 100", 2, 1, [""], [610.0, 50.0, 82.0, 22.0], "speedlim_host_ticks"))
+    boxes.append(_newobj("obj-slim-ticks", "speedlim 30", 2, 1, [""], [610.0, 50.0, 82.0, 22.0], "speedlim_host_ticks"))
 
     boxes.append(_newobj("obj-prep-state", "prepend host_state", 1, 1, [""], [360.0, 82.0, 110.0, 22.0], "prep_host_state"))
     boxes.append(_newobj("obj-prep-timesig", "prepend host_timesig", 1, 1, [""], [480.0, 82.0, 120.0, 22.0], "prep_host_timesig"))
     boxes.append(_newobj("obj-prep-ticks", "prepend host_ticks", 1, 1, [""], [610.0, 82.0, 108.0, 22.0], "prep_host_ticks"))
+    boxes.append(_newobj("obj-prep-local-ticks", "prepend local_ticks", 1, 1, [""], [500.0, 170.0, 114.0, 22.0], "prep_local_ticks"))
     boxes.append(
         _newobj(
             "obj-transport",
-            "transport @name #0_pdc_transport",
+            "transport @name ---pdc_transport @clocksource internal",
             2,
             9,
             ["int", "int", "float", "float", "float", "", "int", "int", ""],
-            [360.0, 230.0, 195.0, 22.0],
+            [360.0, 230.0, 305.0, 22.0],
             "local_pdc_transport",
         )
     )
@@ -844,9 +845,11 @@ def build_standalone_maxpat() -> dict[str, Any]:
     lines.append(_line("obj-slim-ticks", 0, "obj-prep-ticks", 0))
     lines.append(_line("obj-prep-ticks", 0, "obj-js-scanner", 0))
 
-    # pdc_scanner.js -> local #0_pdc_transport, PDC UI label, and live.thisdevice latency
+    # pdc_scanner.js -> local ---pdc_transport (+ closed-loop raw ticks feedback), PDC UI label, and live.thisdevice latency
     lines.append(_line("obj-js-scanner", 0, "obj-transport", 0))
     lines.append(_line("obj-js-scanner", 1, "obj-transport", 1))
+    lines.append(_line("obj-transport", 7, "obj-prep-local-ticks", 0))
+    lines.append(_line("obj-prep-local-ticks", 0, "obj-js-scanner", 0))
     lines.append(_line("obj-js-scanner", 2, "obj-ui-pdc-label", 0))
     lines.append(_line("obj-js-scanner", 3, "obj-defer-lat", 0))
     lines.append(_line("obj-defer-lat", 0, "obj-thisdevice", 0))

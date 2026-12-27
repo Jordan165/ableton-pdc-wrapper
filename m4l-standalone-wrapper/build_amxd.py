@@ -179,6 +179,14 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
         if required_ui not in seen_varnames:
             errors.append(f"Missing required UI object varname '{required_ui}'.")
 
+    # Verify M4L device-local named transport uses `---` prefix and `@clocksource internal`
+    transport_box = box_by_id.get("obj-transport")
+    vst_box = box_by_id.get("obj-vst")
+    if not transport_box or "@name ---pdc_transport" not in transport_box.get("text", "") or "@clocksource internal" not in transport_box.get("text", ""):
+        errors.append("obj-transport must declare '@name ---pdc_transport @clocksource internal'.")
+    if not vst_box or "@transport ---pdc_transport" not in vst_box.get("text", ""):
+        errors.append("obj-vst must declare '@transport ---pdc_transport'.")
+
     # --- Check 3: Zero bounding-box overlaps across all interactive controls ---
     for i in range(len(interactive_rects)):
         id_a, name_a, rect_a = interactive_rects[i]

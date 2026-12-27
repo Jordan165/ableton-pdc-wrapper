@@ -1,7 +1,7 @@
 /**
  * src/pdc_scanner.js
  *
- * Self-contained Max for Live LOM PDC Latency Scanner + Shifted Transport Engine
+ * Self-contained Max for Live LOM PDC Latency Scanner + Closed-Loop Shifted Transport Engine
  * for PDC_Wrapper.amxd (Ableton Live 12, Max 8/9 compatible ES5).
  *
  * Responsibilities:
@@ -12,16 +12,24 @@
  *      earlier PDC_Wrapper.amxd instances, parallel chains in parent RackDevices
  *      (max-chain PDC rule), and max child track latency when on a Group Track.
  *   3. Attaches reactive LiveAPI observers on `devices`, `chains`, `tracks`, and
- *      `latency_in_ms` with debounced Tasks + a lightweight 1Hz fallback poll.
- *   4. Synchronizes the local named `#0_pdc_transport` bound to `vst~` by subtracting
- *      `upstream_latency_ms` (converted to ticks at 480 ticks/quarter-note) from
- *      Ableton's global `plugsync~` timeline on start, loop, seek, tempo, or PDC change.
+ *      `latency_in_ms` with debounced Tasks + a lightweight 5s fallback poll
+ *      and single-track fast-path recalculation.
+ *   4. Drives the device-local named transport (`---pdc_transport`, `@clocksource internal`)
+ *      bound to `vst~` with exact latency shifting:
+ *      - Pre-roll hold at Bar 1.1.1 (when `hostTicks < latencyTicks`): holds local transport
+ *        stopped at 0 and schedules an exact-ms start Task so beat 1.1.1 fires at the exact
+ *        millisecond the delayed audio arrives at `vst~` (eliminating the Bar 1 zero-clamp bug).
+ *      - Loop-wrap tail preservation: when Ableton loops backward, keeps local transport
+ *        playing smoothly through the last `latencyMs` of the loop, then snaps to the new loop start.
+ *      - Closed-loop tick feedback: polls `[transport]` outlet 7 (`local_ticks`) on every
+ *        `host_ticks` cycle (~33 Hz) and corrects any drift > 6 ticks (~6 ms at 120 BPM).
+ *      - Self-diagnostics: detects if Max for Live locks the named transport to Live's clock.
  *   5. Forwards hosted plugin latency (from `vst~` `get -10`) to `live.thisdevice`
  *      so downstream PDC_Wrapper instances account for it accurately.
  *
  * Outlets:
- *   0 -> Control messages for local [transport @name #0_pdc_transport] inlet 0
- *        (1/0 play state, "tempo <bpm>", "timesig <num> <den>")
+ *   0 -> Control messages for local [transport @name ---pdc_transport @clocksource internal] inlet 0
+ *        ("clocksource internal", 1/0 play state, "tempo <bpm>", "timesig <num> <den>", "bang")
  *   1 -> Shifted tick position (float) for local [transport] inlet 1 (480 ticks/beat)
  *   2 -> UI status message for PDC readout [live.comment]: "set ● PDC: -XX.X ms"
  *   3 -> Latency message for [live.thisdevice]: "latency <samples:int>"
@@ -35,7 +43,9 @@ var TICKS_PER_BEAT = 480.0;
 var STRUCTURE_DEBOUNCE_MS = 80;
 var LATENCY_DEBOUNCE_MS = 40;
 var FALLBACK_POLL_MS = 5000;
-var SEEK_JUMP_THRESHOLD_TICKS = 36.0;
+var DRIFT_THRESHOLD_TICKS = 6.0;
+var LOOP_BACKWARD_JUMP_TICKS = 60.0;
+var LOCK_DETECT_CONSECUTIVE_LIMIT = 5;
 
 var isInitialized = false;
 var isScanning = false;
@@ -51,14 +61,24 @@ var hostBpm = 120.0;
 var hostSigNum = 4;
 var hostSigDen = 4;
 var hostRawBeats = 0.0;
-var lastSyncHostTicks = -1.0;
-var lastSyncWallMs = 0;
+var prevHostTicks = -1.0;
+
+// Local shifted transport closed-loop state
+var localTransportRunning = 0;
+var inPreroll = false;
+var inLoopTail = false;
+var pendingLoopTargetTicks = 0.0;
+var lastCorrectedTargetTicks = -1.0;
+var clockLockStreak = 0;
+var clockLockedWarning = false;
 
 var structuralObservers = [];
 var latencyObservers = [];
 var structureTask = null;
 var latencyTask = null;
 var pollTask = null;
+var prerollTask = null;
+var loopTailTask = null;
 
 // -----------------------------------------------------------------------------
 // LiveAPI Safe Helpers
@@ -129,8 +149,14 @@ function makeApiById(objId) {
     return api;
 }
 
-function nowWallMs() {
-    return (new Date()).getTime();
+function cancelTask(t) {
+    if (t) {
+        try {
+            t.cancel();
+        } catch (e) {
+            // Ignore cancel errors during teardown
+        }
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -179,7 +205,7 @@ function onSongTransportMetaChanged() {
     if (!isInitialized) {
         return;
     }
-    refreshSongMetaFromLiveSet();
+    refreshSongMetaFromLiveSet(false);
 }
 
 // -----------------------------------------------------------------------------
@@ -307,8 +333,12 @@ function scanUpstreamLatency(attachObs) {
                     var fastChanged = Math.abs(fastLatencyMs - upstreamLatencyMs) > 0.001;
                     upstreamLatencyMs = fastLatencyMs;
                     if (fastChanged) {
+                        clockLockStreak = 0;
+                        clockLockedWarning = false;
                         emitPdcReadout(upstreamLatencyMs);
-                        syncLocalTransport(true);
+                        if (hostPlaying === 1) {
+                            resyncTransportImmediate();
+                        }
                     }
                     isScanning = false;
                     return;
@@ -400,7 +430,6 @@ function scanUpstreamLatency(attachObs) {
             var wasFoundBefore = state.found;
             node.exitLatencyMs = walkDeviceList(node.devices, incomingMs, state, attachObs);
             if (!wasFoundBefore && state.found && !isGroup) {
-                // Safe to use single-track fast path for future polls & latency updates
                 cachedFastTrackId = trackId;
             }
             node.visiting = false;
@@ -461,9 +490,13 @@ function scanUpstreamLatency(attachObs) {
         var changed = Math.abs(newLatencyMs - upstreamLatencyMs) > 0.001;
         upstreamLatencyMs = newLatencyMs;
 
-        emitPdcReadout(upstreamLatencyMs);
         if (changed) {
-            syncLocalTransport(true);
+            clockLockStreak = 0;
+            clockLockedWarning = false;
+        }
+        emitPdcReadout(upstreamLatencyMs);
+        if (changed && hostPlaying === 1) {
+            resyncTransportImmediate();
         }
     } catch (err) {
         post("PDC_Wrapper scanner error: " + err + "\n");
@@ -473,21 +506,97 @@ function scanUpstreamLatency(attachObs) {
 }
 
 // -----------------------------------------------------------------------------
-// Shifted Local Transport Engine (#0_pdc_transport)
+// Closed-Loop Shifted Local Transport Engine (---pdc_transport)
 // -----------------------------------------------------------------------------
+
+function getTicksPerMs(bpm) {
+    var safeBpm = (isFinite(bpm) && bpm > 0) ? bpm : 120.0;
+    return (safeBpm / 60.0) * (TICKS_PER_BEAT / 1000.0);
+}
+
+function getLatencyTicks(latencyMs, bpm) {
+    var safeLatencyMs = (isFinite(latencyMs) && latencyMs > 0) ? latencyMs : 0.0;
+    return safeLatencyMs * getTicksPerMs(bpm);
+}
 
 function computeShiftedTicks(hostTicks, latencyMs, bpm) {
     if (!isFinite(hostTicks) || hostTicks < 0) {
         return 0.0;
     }
-    var safeLatencyMs = (isFinite(latencyMs) && latencyMs > 0) ? latencyMs : 0.0;
-    var safeBpm = (isFinite(bpm) && bpm > 0) ? bpm : 120.0;
-    var latencyBeats = (safeLatencyMs / 1000.0) * (safeBpm / 60.0);
-    var latencyTicks = latencyBeats * TICKS_PER_BEAT;
+    var latencyTicks = getLatencyTicks(latencyMs, bpm);
     return Math.max(0.0, hostTicks - latencyTicks);
 }
 
-function refreshSongMetaFromLiveSet() {
+function sendTransportMeta() {
+    outlet(0, "clocksource", "internal");
+    outlet(0, "tempo", hostBpm);
+    outlet(0, "timesig", hostSigNum, hostSigDen);
+}
+
+function startLocalTransportAt(ticks) {
+    var safeTicks = Math.max(0.0, isFinite(ticks) ? ticks : 0.0);
+    inPreroll = false;
+    inLoopTail = false;
+    sendTransportMeta();
+    outlet(1, safeTicks);
+    outlet(0, 1);
+    localTransportRunning = 1;
+    lastCorrectedTargetTicks = safeTicks;
+}
+
+function stopLocalTransportAt(ticks) {
+    cancelTask(prerollTask);
+    cancelTask(loopTailTask);
+    inPreroll = false;
+    inLoopTail = false;
+    localTransportRunning = 0;
+    lastCorrectedTargetTicks = -1.0;
+    outlet(0, 0);
+    if (ticks !== undefined && isFinite(ticks) && ticks >= 0) {
+        outlet(1, ticks);
+    }
+}
+
+function onPrerollRelease() {
+    if (!isInitialized || hostPlaying !== 1 || !inPreroll) {
+        return;
+    }
+    startLocalTransportAt(0.0);
+}
+
+function onLoopTailRelease() {
+    if (!isInitialized || hostPlaying !== 1 || !inLoopTail) {
+        return;
+    }
+    inLoopTail = false;
+    var target = Math.max(0.0, pendingLoopTargetTicks);
+    sendTransportMeta();
+    outlet(1, target);
+    if (localTransportRunning !== 1) {
+        outlet(0, 1);
+        localTransportRunning = 1;
+    }
+    lastCorrectedTargetTicks = target;
+}
+
+function schedulePrerollRelease(delayMs) {
+    if (!prerollTask) {
+        prerollTask = new Task(onPrerollRelease, this);
+    }
+    prerollTask.cancel();
+    prerollTask.schedule(Math.max(1, Math.round(delayMs)));
+}
+
+function scheduleLoopTailRelease(delayMs, targetTicks) {
+    pendingLoopTargetTicks = Math.max(0.0, targetTicks);
+    if (!loopTailTask) {
+        loopTailTask = new Task(onLoopTailRelease, this);
+    }
+    loopTailTask.cancel();
+    loopTailTask.schedule(Math.max(1, Math.round(delayMs)));
+}
+
+function refreshSongMetaFromLiveSet(readSongTime) {
     try {
         var songApi = new LiveAPI(null, "live_set");
         if (!songApi || !songApi.id || parseInt(songApi.id, 10) === 0) {
@@ -496,6 +605,13 @@ function refreshSongMetaFromLiveSet() {
         var bpm = getSafeNumber(songApi, "tempo", hostBpm);
         var num = Math.round(getSafeNumber(songApi, "signature_numerator", hostSigNum));
         var den = Math.round(getSafeNumber(songApi, "signature_denominator", hostSigDen));
+
+        if (readSongTime) {
+            var songTimeBeats = getSafeNumber(songApi, "current_song_time", hostRawBeats);
+            if (isFinite(songTimeBeats) && songTimeBeats >= 0.0) {
+                hostRawBeats = songTimeBeats;
+            }
+        }
 
         var metaChanged = false;
         if (bpm > 1.0 && Math.abs(bpm - hostBpm) > 0.001) {
@@ -508,50 +624,58 @@ function refreshSongMetaFromLiveSet() {
             metaChanged = true;
         }
         if (metaChanged) {
-            outlet(0, "tempo", hostBpm);
-            outlet(0, "timesig", hostSigNum, hostSigDen);
-            syncLocalTransport(true);
+            sendTransportMeta();
+            if (hostPlaying === 1) {
+                resyncTransportImmediate();
+            }
         }
     } catch (e) {
         // Ignore if LiveAPI is temporarily unavailable
     }
 }
 
-function syncLocalTransport(forceSeek) {
+/**
+ * Aligns local transport immediately to `hostRawBeats - upstreamLatencyMs`.
+ * Handles Bar 1.1.1 pre-roll accurately by holding the local transport stopped at 0
+ * for the exact remaining latency duration instead of clamping and running unshifted.
+ */
+function resyncTransportImmediate() {
+    cancelTask(prerollTask);
+    cancelTask(loopTailTask);
+    inPreroll = false;
+    inLoopTail = false;
+
     var hostTicks = Math.max(0.0, hostRawBeats * TICKS_PER_BEAT);
-    var now = nowWallMs();
+    var latencyTicks = getLatencyTicks(upstreamLatencyMs, hostBpm);
+    var ticksPerMs = getTicksPerMs(hostBpm);
+    prevHostTicks = hostTicks;
 
-    var needsSeek = !!forceSeek;
-    if (!needsSeek && hostPlaying === 1) {
-        if (lastSyncHostTicks < 0) {
-            needsSeek = true;
-        } else {
-            // Predict expected ticks elapsed since last sync to detect loops or timeline jumps
-            var elapsedSec = Math.max(0.0, (now - lastSyncWallMs) / 1000.0);
-            var expectedTicks = lastSyncHostTicks + elapsedSec * (hostBpm / 60.0) * TICKS_PER_BEAT;
-            if (Math.abs(hostTicks - expectedTicks) > SEEK_JUMP_THRESHOLD_TICKS) {
-                needsSeek = true;
-            }
-        }
-    }
-
-    if (needsSeek) {
-        var shiftedTicks = computeShiftedTicks(hostTicks, upstreamLatencyMs, hostBpm);
-        outlet(0, "tempo", hostBpm);
-        outlet(0, "timesig", hostSigNum, hostSigDen);
-        outlet(1, shiftedTicks);
-        lastSyncHostTicks = hostTicks;
-        lastSyncWallMs = now;
+    if (latencyTicks <= 0.01 || hostTicks >= latencyTicks) {
+        startLocalTransportAt(Math.max(0.0, hostTicks - latencyTicks));
+    } else {
+        // Pre-roll window (e.g., started at Bar 1.1.1 with upstream PDC latency > 0):
+        // Hold local transport paused at 0.0 and start it at the exact ms Beat 1 audio arrives.
+        var remainingMs = (latencyTicks - hostTicks) / ticksPerMs;
+        inPreroll = true;
+        localTransportRunning = 0;
+        sendTransportMeta();
+        outlet(0, 0);
+        outlet(1, 0.0);
+        schedulePrerollRelease(remainingMs);
     }
 }
 
 function emitPdcReadout(latencyMs) {
     var formatted = (Math.round(latencyMs * 10.0) / 10.0).toFixed(1);
-    outlet(2, "set", "\u25CF PDC: -" + formatted + " ms");
+    if (clockLockedWarning && latencyMs >= 5.0) {
+        outlet(2, "set", "\u26A0 PDC: -" + formatted + " ms (M4L Lock)");
+    } else {
+        outlet(2, "set", "\u25CF PDC: -" + formatted + " ms");
+    }
 }
 
 // -----------------------------------------------------------------------------
-// Message Handlers (from plugsync~, vst~, and live.thisdevice)
+// Message Handlers (from plugsync~, transport, vst~, and live.thisdevice)
 // -----------------------------------------------------------------------------
 
 function host_state(playing) {
@@ -561,12 +685,12 @@ function host_state(playing) {
 
     if (stateChanged) {
         if (hostPlaying === 1) {
-            refreshSongMetaFromLiveSet();
-            syncLocalTransport(true);
-            outlet(0, 1);
+            clockLockStreak = 0;
+            refreshSongMetaFromLiveSet(true);
+            resyncTransportImmediate();
         } else {
-            outlet(0, 0);
-            lastSyncHostTicks = -1.0;
+            stopLocalTransportAt(0.0);
+            prevHostTicks = -1.0;
         }
     }
 }
@@ -577,8 +701,110 @@ function host_ticks(rawBeats) {
         return;
     }
     hostRawBeats = beats;
-    if (hostPlaying === 1) {
-        syncLocalTransport(false);
+
+    if (hostPlaying !== 1) {
+        return;
+    }
+
+    var hostTicks = beats * TICKS_PER_BEAT;
+    var latencyTicks = getLatencyTicks(upstreamLatencyMs, hostBpm);
+    var ticksPerMs = getTicksPerMs(hostBpm);
+
+    // 1. Detect backward jump (loop wrap in Ableton Live):
+    //    Keep local transport finishing the last `upstreamLatencyMs` of the previous loop
+    //    (because that audio is still flowing out of the upstream latency devices),
+    //    then snap cleanly to `hostTicks` (loop start) after `upstreamLatencyMs`.
+    if (prevHostTicks >= 0.0 && (prevHostTicks - hostTicks) > LOOP_BACKWARD_JUMP_TICKS) {
+        prevHostTicks = hostTicks;
+        if (upstreamLatencyMs > 1.0 && localTransportRunning === 1) {
+            cancelTask(prerollTask);
+            inPreroll = false;
+            inLoopTail = true;
+            scheduleLoopTailRelease(upstreamLatencyMs, hostTicks);
+            return;
+        }
+        resyncTransportImmediate();
+        return;
+    }
+
+    prevHostTicks = hostTicks;
+
+    // 2. While finishing a loop tail or waiting for initial pre-roll:
+    if (inLoopTail) {
+        return;
+    }
+
+    if (inPreroll) {
+        if (hostTicks >= latencyTicks) {
+            cancelTask(prerollTask);
+            startLocalTransportAt(Math.max(0.0, hostTicks - latencyTicks));
+        }
+        return;
+    }
+
+    // 3. Steady-state closed-loop check:
+    //    If hostTicks somehow jumped below latencyTicks, re-enter pre-roll cleanly.
+    if (latencyTicks > 0.01 && hostTicks < latencyTicks) {
+        resyncTransportImmediate();
+        return;
+    }
+
+    if (localTransportRunning !== 1) {
+        startLocalTransportAt(Math.max(0.0, hostTicks - latencyTicks));
+        return;
+    }
+
+    // Poll actual local [transport] raw ticks (outlet 7 -> local_ticks) for closed-loop correction
+    outlet(0, "bang");
+}
+
+/**
+ * Closed-loop feedback from local [transport] outlet 7 (raw ticks).
+ * Verifies the actual transport position against `hostTicks - latencyTicks` and corrects drift.
+ */
+function local_ticks(actualLocalTicks) {
+    if (hostPlaying !== 1 || inPreroll || inLoopTail || localTransportRunning !== 1) {
+        return;
+    }
+
+    var actual = Number(actualLocalTicks);
+    if (!isFinite(actual)) {
+        return;
+    }
+
+    var hostTicks = Math.max(0.0, hostRawBeats * TICKS_PER_BEAT);
+    var latencyTicks = getLatencyTicks(upstreamLatencyMs, hostBpm);
+    if (latencyTicks > 0.01 && hostTicks < latencyTicks) {
+        return;
+    }
+
+    var targetTicks = Math.max(0.0, hostTicks - latencyTicks);
+    var errTicks = actual - targetTicks;
+
+    if (Math.abs(errTicks) > DRIFT_THRESHOLD_TICKS) {
+        // Detect if Max for Live is overriding our named transport back onto Live's clock
+        if (latencyTicks >= 10.0 && Math.abs(actual - hostTicks) < 4.0 && lastCorrectedTargetTicks >= 0.0) {
+            clockLockStreak++;
+            if (clockLockStreak >= LOCK_DETECT_CONSECUTIVE_LIMIT && !clockLockedWarning) {
+                clockLockedWarning = true;
+                emitPdcReadout(upstreamLatencyMs);
+                post("PDC_Wrapper WARNING: Max for Live forced named transport onto Live's clock (local="
+                     + actual.toFixed(1) + ", host=" + hostTicks.toFixed(1)
+                     + ", target=" + targetTicks.toFixed(1)
+                     + "). Use PDC_Wrapper.vst3 + PDC_Bridge.amxd for native AudioPlayHead shifting.\n");
+            }
+        } else {
+            clockLockStreak = 0;
+        }
+
+        outlet(1, targetTicks);
+        lastCorrectedTargetTicks = targetTicks;
+    } else {
+        clockLockStreak = 0;
+        if (clockLockedWarning) {
+            clockLockedWarning = false;
+            emitPdcReadout(upstreamLatencyMs);
+        }
     }
 }
 
@@ -589,9 +815,6 @@ function host_timesig(num, den) {
         hostSigNum = n;
         hostSigDen = d;
         outlet(0, "timesig", hostSigNum, hostSigDen);
-        if (hostPlaying === 1) {
-            syncLocalTransport(true);
-        }
     }
 }
 
@@ -601,7 +824,7 @@ function host_bpm(bpmVal) {
         hostBpm = bpm;
         outlet(0, "tempo", hostBpm);
         if (hostPlaying === 1) {
-            syncLocalTransport(true);
+            resyncTransportImmediate();
         }
     }
 }
@@ -668,10 +891,11 @@ function startFallbackPoll() {
 
 function init() {
     isInitialized = true;
-    refreshSongMetaFromLiveSet();
+    clockLockStreak = 0;
+    clockLockedWarning = false;
+    refreshSongMetaFromLiveSet(true);
     scanUpstreamLatency(true);
-    outlet(0, "tempo", hostBpm);
-    outlet(0, "timesig", hostSigNum, hostSigDen);
+    sendTransportMeta();
     startFallbackPoll();
 }
 
@@ -686,18 +910,16 @@ function bang() {
 
 function notifydeleted() {
     isInitialized = false;
-    if (structureTask) {
-        structureTask.cancel();
-        structureTask = null;
-    }
-    if (latencyTask) {
-        latencyTask.cancel();
-        latencyTask = null;
-    }
-    if (pollTask) {
-        pollTask.cancel();
-        pollTask = null;
-    }
+    cancelTask(structureTask);
+    cancelTask(latencyTask);
+    cancelTask(pollTask);
+    cancelTask(prerollTask);
+    cancelTask(loopTailTask);
+    structureTask = null;
+    latencyTask = null;
+    pollTask = null;
+    prerollTask = null;
+    loopTailTask = null;
     disposeObservers(structuralObservers);
     disposeObservers(latencyObservers);
 }
@@ -709,11 +931,23 @@ if (typeof module !== "undefined" && module.exports) {
         notifydeleted: notifydeleted,
         scanUpstreamLatency: scanUpstreamLatency,
         computeShiftedTicks: computeShiftedTicks,
+        getLatencyTicks: getLatencyTicks,
         host_state: host_state,
         host_ticks: host_ticks,
+        local_ticks: local_ticks,
         host_timesig: host_timesig,
         host_bpm: host_bpm,
         hosted_latency: hosted_latency,
-        getUpstreamLatencyMs: function () { return upstreamLatencyMs; }
+        onPrerollRelease: onPrerollRelease,
+        onLoopTailRelease: onLoopTailRelease,
+        getUpstreamLatencyMs: function () { return upstreamLatencyMs; },
+        getTransportState: function () {
+            return {
+                localTransportRunning: localTransportRunning,
+                inPreroll: inPreroll,
+                inLoopTail: inLoopTail,
+                clockLockedWarning: clockLockedWarning
+            };
+        }
     };
 }
