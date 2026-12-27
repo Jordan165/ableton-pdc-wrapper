@@ -30,12 +30,13 @@ outlets = 5;
 autowatch = 1;
 
 var NUM_SLOTS = 24;
-var ROWS_PER_COL = 8;
+var ROWS_PER_COL = 5;
+var MAX_COLS = 5;
 var DEVICE_HEIGHT = 169;
 var MAX_SCAN_DEPTH = 2;
 
-// Width lookup by active column count: 0 -> 156, 1 -> 298, 2 -> 430, 3 -> 562
-var WIDTH_BY_COLS = [156, 298, 430, 562];
+// Width lookup by active column count: 0->156, 1->298, 2->430, 3->562, 4->694, 5->826
+var WIDTH_BY_COLS = [156, 298, 430, 562, 694, 826];
 
 var mapMode = false;
 var isSyncing = false;
@@ -162,8 +163,8 @@ function sanitizeParamLabel(rawName, paramIndex) {
 
 function getWidthForMappedCount(mappedCount) {
     var activeCols = mappedCount > 0 ? Math.ceil(mappedCount / ROWS_PER_COL) : 0;
-    if (activeCols > 3) {
-        activeCols = 3;
+    if (activeCols > MAX_COLS) {
+        activeCols = MAX_COLS;
     }
     return WIDTH_BY_COLS[activeCols];
 }
@@ -175,8 +176,8 @@ function getWidthForMappedCount(mappedCount) {
 function updateDynamicLayout() {
     var mappedCount = countMappedSlots();
     var activeCols = mappedCount > 0 ? Math.ceil(mappedCount / ROWS_PER_COL) : 0;
-    if (activeCols > 3) {
-        activeCols = 3;
+    if (activeCols > MAX_COLS) {
+        activeCols = MAX_COLS;
     }
     var targetWidth = WIDTH_BY_COLS[activeCols];
 

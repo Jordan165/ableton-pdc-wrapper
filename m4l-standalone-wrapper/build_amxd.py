@@ -138,17 +138,22 @@ def validate_standalone_maxpat(data: dict[str, Any]) -> list[str]:
                 if maxclass in INTERACTIVE_CLASSES:
                     interactive_rects.append((box_id, varname or box_id, [x, y, w, h]))
 
-            # Verify 24 sliders, 24 `×` buttons, and vertical_divider initial hidden & styles
+            # Verify 24 sliders, 24 `×` buttons, solid button appearance, and vertical_divider initial hidden
+            if maxclass == "live.text" and box.get("appearance") != 0:
+                errors.append(
+                    f"Button '{box_id}' ({varname}) must use appearance == 0 (solid button, not checkbox)."
+                )
+
             if varname and varname.startswith("map_slider_"):
                 slider_count += 1
-                if maxclass != "live.slider" or box.get("orientation") != 0:
-                    errors.append(f"Slider '{box_id}' must be horizontal live.slider (orientation: 0).")
+                if maxclass != "live.slider" or box.get("orientation") != 1:
+                    errors.append(f"Slider '{box_id}' must be horizontal live.slider (orientation: 1).")
                 if box.get("hidden") != 1:
                     errors.append(f"Slider '{box_id}' must start with hidden == 1.")
                 if box.get("fontsize") != 9.0:
                     errors.append(f"Slider '{box_id}' must have fontsize 9.0.")
-                if prect and [float(prect[2]), float(prect[3])] != [110.0, 16.0]:
-                    errors.append(f"Slider '{box_id}' must be 110x16px, got {prect[2]}x{prect[3]}.")
+                if prect and [float(prect[2]), float(prect[3])] != [110.0, 27.0]:
+                    errors.append(f"Slider '{box_id}' must be 110x27px, got {prect[2]}x{prect[3]}.")
             elif varname and varname.startswith("map_del_"):
                 del_count += 1
                 if maxclass != "live.text" or box.get("mode") != 0 or box.get("text") != "\u00d7":
@@ -416,8 +421,8 @@ def main() -> int:
     lines = patch_dict["patcher"]["lines"]
     ui_count = sum(1 for b in boxes if b["box"].get("presentation") == 1)
     print(
-        f"[build_amxd] Validation PASSED: {len(boxes)} boxes ({ui_count} UI: 24 sliders + 24 '×' + left column), "
-        f"{len(lines)} patchlines, initial width=156px, max bounds<=562x165, 0 overlaps."
+        f"[build_amxd] Validation PASSED: {len(boxes)} boxes ({ui_count} UI: 24 horizontal sliders + 24 '×' + left column), "
+        f"{len(lines)} patchlines, initial width=156px, max bounds<={int(MAX_DEVICE_WIDTH)}x165, 0 overlaps."
     )
 
     patcher_bytes = (json.dumps(patch_dict, indent="\t") + "\n").encode("utf-8")

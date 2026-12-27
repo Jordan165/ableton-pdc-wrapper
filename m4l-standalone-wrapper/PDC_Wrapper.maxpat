@@ -39,7 +39,7 @@
         "enablehscroll": 1,
         "enablevscroll": 1,
         "devicewidth": 156.0,
-        "description": "Standalone Max for Live PDC Wrapper with self-contained LOM latency scanning, shifted transport, plugin dropdown & dropfile loader, and 24 dynamic horizontal faders.",
+        "description": "Standalone Max for Live PDC Wrapper with fast-path LOM latency scanning, shifted transport, plugin dropdown & dropfile loader, and 24 horizontal Configure-style faders.",
         "digest": "Standalone Ableton PDC Wrapper",
         "tags": "pdc latency wrapper vst3 au ableton",
         "style": "",
@@ -181,7 +181,7 @@
                         0.0784,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.1569,
                         0.1647,
@@ -265,7 +265,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.1569,
                         0.1647,
@@ -349,7 +349,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.1569,
                         0.1647,
@@ -506,7 +506,7 @@
                         0.0784,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.1569,
                         0.1647,
@@ -596,7 +596,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.1569,
                         0.1647,
@@ -841,7 +841,7 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
@@ -851,14 +851,14 @@
                         210.0,
                         420.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         164.0,
-                        12.0,
+                        8.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -923,7 +923,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -959,7 +959,7 @@
                     "presentation": 1,
                     "presentation_rect": [
                         276.0,
-                        12.0,
+                        14.0,
                         14.0,
                         16.0
                     ],
@@ -991,7 +991,7 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
@@ -999,16 +999,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         210.0,
-                        444.0,
+                        454.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         164.0,
-                        31.0,
+                        39.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -1073,7 +1073,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -1102,14 +1102,14 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         326.0,
-                        444.0,
+                        454.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         276.0,
-                        31.0,
+                        45.0,
                         14.0,
                         16.0
                     ],
@@ -1141,7 +1141,7 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
@@ -1149,16 +1149,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         210.0,
-                        468.0,
+                        488.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         164.0,
-                        50.0,
+                        70.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -1223,7 +1223,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -1252,14 +1252,14 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         326.0,
-                        468.0,
+                        488.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         276.0,
-                        50.0,
+                        76.0,
                         14.0,
                         16.0
                     ],
@@ -1291,7 +1291,7 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
@@ -1299,16 +1299,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         210.0,
-                        492.0,
+                        522.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         164.0,
-                        69.0,
+                        101.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -1373,7 +1373,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -1402,14 +1402,14 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         326.0,
-                        492.0,
+                        522.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         276.0,
-                        69.0,
+                        107.0,
                         14.0,
                         16.0
                     ],
@@ -1441,7 +1441,7 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
@@ -1449,16 +1449,16 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         210.0,
-                        516.0,
+                        556.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         164.0,
-                        88.0,
+                        132.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -1523,7 +1523,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -1552,14 +1552,14 @@
                     "parameter_enable": 1,
                     "patching_rect": [
                         326.0,
-                        516.0,
+                        556.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         276.0,
-                        88.0,
+                        138.0,
                         14.0,
                         16.0
                     ],
@@ -1591,24 +1591,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        210.0,
-                        540.0,
+                        410.0,
+                        420.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        164.0,
-                        107.0,
+                        296.0,
+                        8.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -1673,7 +1673,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -1701,15 +1701,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        326.0,
-                        540.0,
+                        526.0,
+                        420.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        276.0,
-                        107.0,
+                        408.0,
+                        14.0,
                         14.0,
                         16.0
                     ],
@@ -1741,24 +1741,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        210.0,
-                        564.0,
+                        410.0,
+                        454.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        164.0,
-                        126.0,
+                        296.0,
+                        39.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -1823,7 +1823,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -1851,15 +1851,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        326.0,
-                        564.0,
+                        526.0,
+                        454.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        276.0,
-                        126.0,
+                        408.0,
+                        45.0,
                         14.0,
                         16.0
                     ],
@@ -1891,24 +1891,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        210.0,
-                        588.0,
+                        410.0,
+                        488.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        164.0,
-                        145.0,
+                        296.0,
+                        70.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -1973,7 +1973,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -2001,15 +2001,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        326.0,
-                        588.0,
+                        526.0,
+                        488.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        276.0,
-                        145.0,
+                        408.0,
+                        76.0,
                         14.0,
                         16.0
                     ],
@@ -2041,24 +2041,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        450.0,
-                        420.0,
+                        410.0,
+                        522.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         296.0,
-                        12.0,
+                        101.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -2123,7 +2123,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -2151,15 +2151,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        566.0,
-                        420.0,
+                        526.0,
+                        522.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         408.0,
-                        12.0,
+                        107.0,
                         14.0,
                         16.0
                     ],
@@ -2191,24 +2191,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        450.0,
-                        444.0,
+                        410.0,
+                        556.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         296.0,
-                        31.0,
+                        132.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -2273,7 +2273,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -2301,15 +2301,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        566.0,
-                        444.0,
+                        526.0,
+                        556.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
                         408.0,
-                        31.0,
+                        138.0,
                         14.0,
                         16.0
                     ],
@@ -2341,24 +2341,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        450.0,
-                        468.0,
+                        610.0,
+                        420.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        296.0,
-                        50.0,
+                        428.0,
+                        8.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -2423,7 +2423,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -2451,15 +2451,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        566.0,
-                        468.0,
+                        726.0,
+                        420.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        408.0,
-                        50.0,
+                        540.0,
+                        14.0,
                         14.0,
                         16.0
                     ],
@@ -2491,24 +2491,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        450.0,
-                        492.0,
+                        610.0,
+                        454.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        296.0,
-                        69.0,
+                        428.0,
+                        39.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -2573,7 +2573,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -2601,15 +2601,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        566.0,
-                        492.0,
+                        726.0,
+                        454.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        408.0,
-                        69.0,
+                        540.0,
+                        45.0,
                         14.0,
                         16.0
                     ],
@@ -2641,24 +2641,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        450.0,
-                        516.0,
+                        610.0,
+                        488.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        296.0,
-                        88.0,
+                        428.0,
+                        70.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -2723,7 +2723,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -2751,15 +2751,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        566.0,
-                        516.0,
+                        726.0,
+                        488.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        408.0,
-                        88.0,
+                        540.0,
+                        76.0,
                         14.0,
                         16.0
                     ],
@@ -2791,24 +2791,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        450.0,
-                        540.0,
+                        610.0,
+                        522.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        296.0,
-                        107.0,
+                        428.0,
+                        101.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -2873,7 +2873,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -2901,14 +2901,14 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        566.0,
-                        540.0,
+                        726.0,
+                        522.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        408.0,
+                        540.0,
                         107.0,
                         14.0,
                         16.0
@@ -2941,24 +2941,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        450.0,
-                        564.0,
+                        610.0,
+                        556.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        296.0,
-                        126.0,
+                        428.0,
+                        132.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -3023,7 +3023,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -3051,15 +3051,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        566.0,
-                        564.0,
+                        726.0,
+                        556.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        408.0,
-                        126.0,
+                        540.0,
+                        138.0,
                         14.0,
                         16.0
                     ],
@@ -3091,24 +3091,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        450.0,
-                        588.0,
+                        810.0,
+                        420.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        296.0,
-                        145.0,
+                        560.0,
+                        8.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -3173,7 +3173,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -3201,15 +3201,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        566.0,
-                        588.0,
+                        926.0,
+                        420.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        408.0,
-                        145.0,
+                        672.0,
+                        14.0,
                         14.0,
                         16.0
                     ],
@@ -3241,24 +3241,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        690.0,
-                        420.0,
+                        810.0,
+                        454.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        428.0,
-                        12.0,
+                        560.0,
+                        39.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -3323,7 +3323,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -3351,15 +3351,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        806.0,
-                        420.0,
+                        926.0,
+                        454.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        540.0,
-                        12.0,
+                        672.0,
+                        45.0,
                         14.0,
                         16.0
                     ],
@@ -3391,24 +3391,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        690.0,
-                        444.0,
+                        810.0,
+                        488.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        428.0,
-                        31.0,
+                        560.0,
+                        70.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -3473,7 +3473,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -3501,15 +3501,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        806.0,
-                        444.0,
+                        926.0,
+                        488.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        540.0,
-                        31.0,
+                        672.0,
+                        76.0,
                         14.0,
                         16.0
                     ],
@@ -3541,24 +3541,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        690.0,
-                        468.0,
+                        810.0,
+                        522.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        428.0,
-                        50.0,
+                        560.0,
+                        101.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -3623,7 +3623,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -3651,15 +3651,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        806.0,
-                        468.0,
+                        926.0,
+                        522.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        540.0,
-                        50.0,
+                        672.0,
+                        107.0,
                         14.0,
                         16.0
                     ],
@@ -3691,24 +3691,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        690.0,
-                        492.0,
+                        810.0,
+                        556.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        428.0,
-                        69.0,
+                        560.0,
+                        132.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -3773,7 +3773,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -3801,15 +3801,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        806.0,
-                        492.0,
+                        926.0,
+                        556.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        540.0,
-                        69.0,
+                        672.0,
+                        138.0,
                         14.0,
                         16.0
                     ],
@@ -3841,24 +3841,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        690.0,
-                        516.0,
+                        1010.0,
+                        420.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        428.0,
-                        88.0,
+                        692.0,
+                        8.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -3923,7 +3923,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -3951,15 +3951,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        806.0,
-                        516.0,
+                        1126.0,
+                        420.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        540.0,
-                        88.0,
+                        804.0,
+                        14.0,
                         14.0,
                         16.0
                     ],
@@ -3991,24 +3991,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        690.0,
-                        540.0,
+                        1010.0,
+                        454.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        428.0,
-                        107.0,
+                        692.0,
+                        39.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -4073,7 +4073,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -4101,15 +4101,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        806.0,
-                        540.0,
+                        1126.0,
+                        454.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        540.0,
-                        107.0,
+                        804.0,
+                        45.0,
                         14.0,
                         16.0
                     ],
@@ -4141,24 +4141,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        690.0,
-                        564.0,
+                        1010.0,
+                        488.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        428.0,
-                        126.0,
+                        692.0,
+                        70.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -4223,7 +4223,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -4251,15 +4251,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        806.0,
-                        564.0,
+                        1126.0,
+                        488.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        540.0,
-                        126.0,
+                        804.0,
+                        76.0,
                         14.0,
                         16.0
                     ],
@@ -4291,24 +4291,24 @@
                     "maxclass": "live.slider",
                     "numinlets": 1,
                     "numoutlets": 2,
-                    "orientation": 0,
+                    "orientation": 1,
                     "outlettype": [
                         "",
                         "float"
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        690.0,
-                        588.0,
+                        1010.0,
+                        522.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        428.0,
-                        145.0,
+                        692.0,
+                        101.0,
                         110.0,
-                        16.0
+                        27.0
                     ],
                     "saved_attribute_attributes": {
                         "valueof": {
@@ -4373,7 +4373,7 @@
                         1.0,
                         1.0
                     ],
-                    "appearance": 1,
+                    "appearance": 0,
                     "bgcolor": [
                         0.149,
                         0.1569,
@@ -4401,15 +4401,15 @@
                     ],
                     "parameter_enable": 1,
                     "patching_rect": [
-                        806.0,
-                        588.0,
+                        1126.0,
+                        522.0,
                         14.0,
                         16.0
                     ],
                     "presentation": 1,
                     "presentation_rect": [
-                        540.0,
-                        145.0,
+                        804.0,
+                        107.0,
                         14.0,
                         16.0
                     ],
@@ -4625,6 +4625,46 @@
             },
             {
                 "box": {
+                    "id": "obj-msg-open-ui",
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        80.0,
+                        110.0,
+                        40.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "open",
+                    "varname": "msg_open_ui"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-defer-open",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        80.0,
+                        140.0,
+                        60.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "deferlow",
+                    "varname": "defer_open_ui"
+                }
+            },
+            {
+                "box": {
                     "id": "obj-plugsync",
                     "maxclass": "newobj",
                     "numinlets": 1,
@@ -4653,6 +4693,69 @@
             },
             {
                 "box": {
+                    "id": "obj-chg-state",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 3,
+                    "outlettype": [
+                        "",
+                        "int",
+                        "int"
+                    ],
+                    "patching_rect": [
+                        360.0,
+                        50.0,
+                        50.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "change",
+                    "varname": "change_host_state"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-chg-tsig",
+                    "maxclass": "newobj",
+                    "numinlets": 2,
+                    "numoutlets": 2,
+                    "outlettype": [
+                        "",
+                        ""
+                    ],
+                    "patching_rect": [
+                        480.0,
+                        50.0,
+                        62.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "zl.change",
+                    "varname": "change_host_tsig"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-slim-ticks",
+                    "maxclass": "newobj",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        610.0,
+                        50.0,
+                        82.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "speedlim 100",
+                    "varname": "speedlim_host_ticks"
+                }
+            },
+            {
+                "box": {
                     "id": "obj-prep-state",
                     "maxclass": "newobj",
                     "numinlets": 1,
@@ -4662,7 +4765,7 @@
                     ],
                     "patching_rect": [
                         360.0,
-                        60.0,
+                        82.0,
                         110.0,
                         22.0
                     ],
@@ -4682,7 +4785,7 @@
                     ],
                     "patching_rect": [
                         480.0,
-                        60.0,
+                        82.0,
                         120.0,
                         22.0
                     ],
@@ -4702,7 +4805,7 @@
                     ],
                     "patching_rect": [
                         610.0,
-                        60.0,
+                        82.0,
                         108.0,
                         22.0
                     ],
@@ -4834,26 +4937,6 @@
                     "presentation": 0,
                     "text": "plug",
                     "varname": "msg_plug"
-                }
-            },
-            {
-                "box": {
-                    "id": "obj-msg-toggle-ui",
-                    "maxclass": "message",
-                    "numinlets": 2,
-                    "numoutlets": 1,
-                    "outlettype": [
-                        ""
-                    ],
-                    "patching_rect": [
-                        530.0,
-                        180.0,
-                        62.0,
-                        22.0
-                    ],
-                    "presentation": 0,
-                    "text": "toggle_ui",
-                    "varname": "msg_toggle_ui"
                 }
             },
             {
@@ -5019,6 +5102,26 @@
             },
             {
                 "box": {
+                    "id": "obj-slim-vparam",
+                    "maxclass": "newobj",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [
+                        ""
+                    ],
+                    "patching_rect": [
+                        365.0,
+                        270.0,
+                        76.0,
+                        22.0
+                    ],
+                    "presentation": 0,
+                    "text": "speedlim 30",
+                    "varname": "speedlim_vst_param"
+                }
+            },
+            {
+                "box": {
                     "id": "obj-prep-vparam",
                     "maxclass": "newobj",
                     "numinlets": 1,
@@ -5108,7 +5211,7 @@
                         ""
                     ],
                     "patching_rect": [
-                        320.0,
+                        315.0,
                         680.0,
                         88.0,
                         22.0
@@ -5148,7 +5251,7 @@
                         ""
                     ],
                     "patching_rect": [
-                        320.0,
+                        315.0,
                         704.0,
                         88.0,
                         22.0
@@ -5188,7 +5291,7 @@
                         ""
                     ],
                     "patching_rect": [
-                        320.0,
+                        315.0,
                         728.0,
                         88.0,
                         22.0
@@ -5228,7 +5331,7 @@
                         ""
                     ],
                     "patching_rect": [
-                        320.0,
+                        315.0,
                         752.0,
                         88.0,
                         22.0
@@ -5268,7 +5371,7 @@
                         ""
                     ],
                     "patching_rect": [
-                        320.0,
+                        315.0,
                         776.0,
                         88.0,
                         22.0
@@ -5288,8 +5391,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        210.0,
-                        800.0,
+                        410.0,
+                        680.0,
                         100.0,
                         22.0
                     ],
@@ -5308,8 +5411,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        320.0,
-                        800.0,
+                        515.0,
+                        680.0,
                         88.0,
                         22.0
                     ],
@@ -5328,8 +5431,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        210.0,
-                        824.0,
+                        410.0,
+                        704.0,
                         100.0,
                         22.0
                     ],
@@ -5348,8 +5451,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        320.0,
-                        824.0,
+                        515.0,
+                        704.0,
                         88.0,
                         22.0
                     ],
@@ -5368,8 +5471,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        210.0,
-                        848.0,
+                        410.0,
+                        728.0,
                         100.0,
                         22.0
                     ],
@@ -5388,8 +5491,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        320.0,
-                        848.0,
+                        515.0,
+                        728.0,
                         88.0,
                         22.0
                     ],
@@ -5408,8 +5511,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        450.0,
-                        680.0,
+                        410.0,
+                        752.0,
                         100.0,
                         22.0
                     ],
@@ -5428,8 +5531,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        560.0,
-                        680.0,
+                        515.0,
+                        752.0,
                         88.0,
                         22.0
                     ],
@@ -5448,8 +5551,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        450.0,
-                        704.0,
+                        410.0,
+                        776.0,
                         100.0,
                         22.0
                     ],
@@ -5468,8 +5571,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        560.0,
-                        704.0,
+                        515.0,
+                        776.0,
                         88.0,
                         22.0
                     ],
@@ -5488,8 +5591,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        450.0,
-                        728.0,
+                        610.0,
+                        680.0,
                         100.0,
                         22.0
                     ],
@@ -5508,8 +5611,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        560.0,
-                        728.0,
+                        715.0,
+                        680.0,
                         88.0,
                         22.0
                     ],
@@ -5528,8 +5631,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        450.0,
-                        752.0,
+                        610.0,
+                        704.0,
                         100.0,
                         22.0
                     ],
@@ -5548,8 +5651,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        560.0,
-                        752.0,
+                        715.0,
+                        704.0,
                         88.0,
                         22.0
                     ],
@@ -5568,8 +5671,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        450.0,
-                        776.0,
+                        610.0,
+                        728.0,
                         100.0,
                         22.0
                     ],
@@ -5588,8 +5691,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        560.0,
-                        776.0,
+                        715.0,
+                        728.0,
                         88.0,
                         22.0
                     ],
@@ -5608,8 +5711,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        450.0,
-                        800.0,
+                        610.0,
+                        752.0,
                         100.0,
                         22.0
                     ],
@@ -5628,8 +5731,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        560.0,
-                        800.0,
+                        715.0,
+                        752.0,
                         88.0,
                         22.0
                     ],
@@ -5648,8 +5751,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        450.0,
-                        824.0,
+                        610.0,
+                        776.0,
                         100.0,
                         22.0
                     ],
@@ -5668,8 +5771,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        560.0,
-                        824.0,
+                        715.0,
+                        776.0,
                         88.0,
                         22.0
                     ],
@@ -5688,8 +5791,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        450.0,
-                        848.0,
+                        810.0,
+                        680.0,
                         100.0,
                         22.0
                     ],
@@ -5708,8 +5811,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        560.0,
-                        848.0,
+                        915.0,
+                        680.0,
                         88.0,
                         22.0
                     ],
@@ -5728,8 +5831,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        690.0,
-                        680.0,
+                        810.0,
+                        704.0,
                         100.0,
                         22.0
                     ],
@@ -5748,8 +5851,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        800.0,
-                        680.0,
+                        915.0,
+                        704.0,
                         88.0,
                         22.0
                     ],
@@ -5768,8 +5871,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        690.0,
-                        704.0,
+                        810.0,
+                        728.0,
                         100.0,
                         22.0
                     ],
@@ -5788,8 +5891,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        800.0,
-                        704.0,
+                        915.0,
+                        728.0,
                         88.0,
                         22.0
                     ],
@@ -5808,8 +5911,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        690.0,
-                        728.0,
+                        810.0,
+                        752.0,
                         100.0,
                         22.0
                     ],
@@ -5828,8 +5931,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        800.0,
-                        728.0,
+                        915.0,
+                        752.0,
                         88.0,
                         22.0
                     ],
@@ -5848,8 +5951,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        690.0,
-                        752.0,
+                        810.0,
+                        776.0,
                         100.0,
                         22.0
                     ],
@@ -5868,8 +5971,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        800.0,
-                        752.0,
+                        915.0,
+                        776.0,
                         88.0,
                         22.0
                     ],
@@ -5888,8 +5991,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        690.0,
-                        776.0,
+                        1010.0,
+                        680.0,
                         100.0,
                         22.0
                     ],
@@ -5908,8 +6011,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        800.0,
-                        776.0,
+                        1115.0,
+                        680.0,
                         88.0,
                         22.0
                     ],
@@ -5928,8 +6031,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        690.0,
-                        800.0,
+                        1010.0,
+                        704.0,
                         100.0,
                         22.0
                     ],
@@ -5948,8 +6051,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        800.0,
-                        800.0,
+                        1115.0,
+                        704.0,
                         88.0,
                         22.0
                     ],
@@ -5968,8 +6071,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        690.0,
-                        824.0,
+                        1010.0,
+                        728.0,
                         100.0,
                         22.0
                     ],
@@ -5988,8 +6091,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        800.0,
-                        824.0,
+                        1115.0,
+                        728.0,
                         88.0,
                         22.0
                     ],
@@ -6008,8 +6111,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        690.0,
-                        848.0,
+                        1010.0,
+                        752.0,
                         100.0,
                         22.0
                     ],
@@ -6028,8 +6131,8 @@
                         ""
                     ],
                     "patching_rect": [
-                        800.0,
-                        848.0,
+                        1115.0,
+                        752.0,
                         88.0,
                         22.0
                     ],
@@ -6131,7 +6234,31 @@
                         0
                     ],
                     "destination": [
+                        "obj-chg-state",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-chg-state",
+                        0
+                    ],
+                    "destination": [
                         "obj-prep-state",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-state",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-scanner",
                         0
                     ]
                 }
@@ -6143,7 +6270,31 @@
                         4
                     ],
                     "destination": [
+                        "obj-chg-tsig",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-chg-tsig",
+                        0
+                    ],
+                    "destination": [
                         "obj-prep-timesig",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-prep-timesig",
+                        0
+                    ],
+                    "destination": [
+                        "obj-js-scanner",
                         0
                     ]
                 }
@@ -6155,31 +6306,19 @@
                         6
                     ],
                     "destination": [
+                        "obj-slim-ticks",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-slim-ticks",
+                        0
+                    ],
+                    "destination": [
                         "obj-prep-ticks",
-                        0
-                    ]
-                }
-            },
-            {
-                "patchline": {
-                    "source": [
-                        "obj-prep-state",
-                        0
-                    ],
-                    "destination": [
-                        "obj-js-scanner",
-                        0
-                    ]
-                }
-            },
-            {
-                "patchline": {
-                    "source": [
-                        "obj-prep-timesig",
-                        0
-                    ],
-                    "destination": [
-                        "obj-js-scanner",
                         0
                     ]
                 }
@@ -6359,7 +6498,7 @@
                         0
                     ],
                     "destination": [
-                        "obj-msg-toggle-ui",
+                        "obj-msg-open-ui",
                         0
                     ]
                 }
@@ -6367,11 +6506,23 @@
             {
                 "patchline": {
                     "source": [
-                        "obj-msg-toggle-ui",
+                        "obj-msg-open-ui",
                         0
                     ],
                     "destination": [
-                        "obj-js-mapper",
+                        "obj-defer-open",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-defer-open",
+                        0
+                    ],
+                    "destination": [
+                        "obj-vst",
                         0
                     ]
                 }
@@ -6489,6 +6640,18 @@
                     "source": [
                         "obj-route-lat",
                         1
+                    ],
+                    "destination": [
+                        "obj-slim-vparam",
+                        0
+                    ]
+                }
+            },
+            {
+                "patchline": {
+                    "source": [
+                        "obj-slim-vparam",
+                        0
                     ],
                     "destination": [
                         "obj-prep-vparam",

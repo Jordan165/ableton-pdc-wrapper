@@ -277,16 +277,16 @@ assert.equal(boxState["map_slider_3"].shortname, "Map 3", "Vacated Slot 2 label 
 assert.equal(boxState["map_slider_3"].hidden, 1, "Vacated Slot 2 slider must be hidden");
 assert.equal(boxState["map_del_3"].hidden, 1, "Vacated Slot 2 × button must be hidden");
 
-// Test column width expansion thresholds: 9 mapped -> 430px, 17 mapped -> 562px
+// Test column width expansion thresholds (5 rows/col): 5->298, 6->430, 11->562, 16->694
 for (let p = 1; p <= 20; p++) {
     mapper.vst_param(p, 0.5);
     const count = mapper.getSlotToParam().filter((x) => x >= 1).length;
-    if (count === 8) assert.equal(mapper.getLastDeviceWidth(), 298, "8 mapped -> 298px (1 col)");
-    if (count === 9) assert.equal(mapper.getLastDeviceWidth(), 430, "9 mapped -> 430px (2 cols)");
-    if (count === 16) assert.equal(mapper.getLastDeviceWidth(), 430, "16 mapped -> 430px (2 cols)");
-    if (count === 17) assert.equal(mapper.getLastDeviceWidth(), 562, "17 mapped -> 562px (3 cols)");
+    if (count === 5) assert.equal(mapper.getLastDeviceWidth(), 298, "5 mapped -> 298px (1 col)");
+    if (count === 6) assert.equal(mapper.getLastDeviceWidth(), 430, "6 mapped -> 430px (2 cols)");
+    if (count === 11) assert.equal(mapper.getLastDeviceWidth(), 562, "11 mapped -> 562px (3 cols)");
+    if (count === 16) assert.equal(mapper.getLastDeviceWidth(), 694, "16 mapped -> 694px (4 cols)");
 }
-assert.deepEqual(boxState["bg_panel"].presentation_rect, [0, 0, 562, 169], "17+ mapped -> bg_panel 562x169");
+assert.deepEqual(boxState["bg_panel"].presentation_rect, [0, 0, 694, 169], "20 mapped -> bg_panel 694x169");
 
 // Test Clear All -> resets all 24 slots, hides everything, shrinks back to 156px
 mapper.clear_maps();

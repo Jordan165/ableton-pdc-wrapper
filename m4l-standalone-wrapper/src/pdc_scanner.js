@@ -32,14 +32,15 @@ outlets = 4;
 autowatch = 1;
 
 var TICKS_PER_BEAT = 480.0;
-var STRUCTURE_DEBOUNCE_MS = 60;
-var LATENCY_DEBOUNCE_MS = 25;
-var FALLBACK_POLL_MS = 1000;
+var STRUCTURE_DEBOUNCE_MS = 80;
+var LATENCY_DEBOUNCE_MS = 40;
+var FALLBACK_POLL_MS = 5000;
 var SEEK_JUMP_THRESHOLD_TICKS = 36.0;
 
 var isInitialized = false;
 var isScanning = false;
 var thisDeviceId = 0;
+var cachedFastTrackId = 0;
 
 var upstreamLatencyMs = 0.0;
 var reportedHostedLatencySamples = -1;
@@ -295,9 +296,32 @@ function scanUpstreamLatency(attachObs) {
         }
         thisDeviceId = parseInt(selfApi.id, 10);
 
+        // Fast-path for latency-only updates & fallback polls on regular non-group tracks:
+        // avoids traversing dozens of unrelated tracks on Max's main UI thread.
+        if (!attachObs && cachedFastTrackId > 0) {
+            var fastTrackApi = makeApiById(cachedFastTrackId);
+            if (fastTrackApi) {
+                walkDeviceList(getChildIds(fastTrackApi, "devices"), 0.0, state, false);
+                if (state.found) {
+                    var fastLatencyMs = Math.max(0.0, state.foundLatencyMs);
+                    var fastChanged = Math.abs(fastLatencyMs - upstreamLatencyMs) > 0.001;
+                    upstreamLatencyMs = fastLatencyMs;
+                    if (fastChanged) {
+                        emitPdcReadout(upstreamLatencyMs);
+                        syncLocalTransport(true);
+                    }
+                    isScanning = false;
+                    return;
+                }
+            }
+            // Device moved tracks; fall through to full scan
+            cachedFastTrackId = 0;
+        }
+
         if (attachObs) {
             disposeObservers(structuralObservers);
             disposeObservers(latencyObservers);
+            cachedFastTrackId = 0;
         }
 
         var songApi = new LiveAPI(null, "live_set");
@@ -363,7 +387,8 @@ function scanUpstreamLatency(attachObs) {
 
             var incomingMs = 0.0;
             var children = childrenByGroup[trackId];
-            if (children && children.length > 0) {
+            var isGroup = !!(children && children.length > 0);
+            if (isGroup) {
                 for (var c = 0; c < children.length; c++) {
                     var childExit = evaluateTrack(children[c]);
                     if (childExit > incomingMs) {
@@ -372,7 +397,12 @@ function scanUpstreamLatency(attachObs) {
                 }
             }
 
+            var wasFoundBefore = state.found;
             node.exitLatencyMs = walkDeviceList(node.devices, incomingMs, state, attachObs);
+            if (!wasFoundBefore && state.found && !isGroup) {
+                // Safe to use single-track fast path for future polls & latency updates
+                cachedFastTrackId = trackId;
+            }
             node.visiting = false;
             node.evaluated = true;
             return node.exitLatencyMs;
